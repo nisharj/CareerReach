@@ -128,3 +128,40 @@ h3 { font-weight: 650; }
 @media (max-width: 470px) {
   .service-grid { grid-template-columns: 1fr; }
 }
+.workspace-stack { display: grid; gap: 14px; min-width: 0; }
+.workspace-panel { padding: 18px 20px; min-width: 0; }
+.workspace-panel > h2 { margin-bottom: 10px; }
+.workspace-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.workspace-fields label { display: grid; gap: 5px; font-weight: 600; min-width: 0; }
+.workspace-fields input, .workspace-fields textarea { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border); background: var(--background); border-radius: 7px; font-weight: 400; }
+.workspace-fields textarea { resize: vertical; }
+.wide-field { grid-column: 1 / -1; }
+.workspace-entry { min-width: 0; border: 1px solid var(--border); padding: 12px; margin-top: 12px; border-radius: 8px; }
+.workspace-entry legend { padding: 0 5px; font-weight: 650; }
+.entry-remove { margin-top: 10px; }
+.workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.workspace-primary, .workspace-primary:hover { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.workspace-primary:disabled { opacity: .65; color: var(--primary-foreground); }
+.workspace-hint { padding: 12px 14px; background: var(--accent); color: var(--accent-foreground); border-radius: 8px; }
+.workspace-notice { color: var(--positive) !important; }
+.workspace-confirm { padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--subtle); }
+.workspace-confirm .ui-button { margin: 8px 8px 0 0; }
+.resume-layout { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2.3fr); align-items: start; gap: 14px; }
+.resume-upload input { max-width: 100%; }
+.resume-upload input::file-selector-button { padding: 5px 9px; border: 1px solid var(--border); border-radius: 7px; margin-right: 7px; cursor: pointer; }
+.resume-list { display: grid; gap: 7px; }
+.resume-row { width: 100%; justify-content: flex-start; text-align: left; min-height: 51px; }
+.resume-row[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); }
+.resume-row svg { flex: none; }
+.resume-row small, .resume-suggestion small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.resume-row strong, .resume-filename { overflow-wrap: anywhere; }
+.resume-badge { border-radius: 15px; padding: 2px 6px; background: var(--positive-bg); color: var(--positive); font-size: 11px; margin-left: auto; }
+.resume-metadata { background: var(--subtle); border-radius: 8px; padding: 10px 12px; }
+.resume-metadata summary { cursor: pointer; font-weight: 650; }
+.resume-metadata dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin-top: 8px; }
+.resume-metadata dd { overflow-wrap: anywhere; }
+.resume-preview { max-height: 340px; padding: 12px; border-radius: 8px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--background); border: 1px solid var(--border); }
+.resume-suggestion { display: flex; align-items: start; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 7px; overflow-wrap: anywhere; }
+.resume-suggestion input { margin-top: 4px; }
+@media (max-width: 900px) { .resume-layout { grid-template-columns: 1fr; } }
+@media (max-width: 510px) { .workspace-fields { grid-template-columns: 1fr; } }

@@ -19,6 +19,12 @@ Risk surfaces: local HTTP server, file uploads, user-submitted job URLs, remote 
 11. **Installer trust:** Download pinned/verified GitHub Release artifacts via TLS; validate SHA256 and ideally code signatures; scripts inspectable, clear consent for scheduled tasks; no automatic execution of arbitrary remote code hidden from user.
 12. **Audit:** Keep user-readable send approvals, task history, research sources and errors; mask sensitive content and enable deletions/retention.
 
+## Phase 2 local data controls
+
+Session bootstrap requires a launcher-issued secret in addition to Host, Origin and client metadata. The launcher puts the secret in a URL fragment that stays out of HTTP URLs. The dashboard removes the fragment and exchanges it for session credentials. Launch links and sessions expire on server restart. The trust boundary is the signed-in OS user and the private state directory. Software running as that user can access the same files.
+
+The upload API enforces a PDF/DOCX allowlist, an 8 MiB streaming cap, Windows filename validation, package and byte checks, extraction limits and a timeout. Original documents are SQLite BLOBs in the private workspace. Browsers receive extracted text or an authenticated attachment response. DOCX external references are not fetched, and document macros and PDF actions are not run. [OWASP file upload controls](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) · [pypdf parser limits](https://pypdf.readthedocs.io/en/6.9.2/user/security.html)
+
 ## Specific security acceptance tests
 
 - POST send without approval -> rejected; approval for old draft revision -> rejected.

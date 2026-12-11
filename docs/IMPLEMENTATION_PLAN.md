@@ -32,6 +32,12 @@ Each phase has an owner, issue(s), acceptance criteria, a demo and reproducible 
 - **CR-007 [P0] (Phase 0 threat-model PoC verified; production OAuth provider pending Phase 6)**: Email threat model and provider feasibility; fake send adapter approval and idempotency tests in `scripts/phase0_email_poc.py` and `tests/test_phase0_email_poc.py` **before real email sending**.
 - **CR-008 [P0] (Phase 0 spike verified; release bundling pending Phase 11)**: Windows packaging spike incl. static frontend, PyInstaller `--onedir` (29.5 MB spike) and Playwright `channel="msedge"` runtime choice recorded in `docs/DECISIONS.md` and `docs/DISTRIBUTION.md`.
 
+## Phase 2 work items
+
+- **CR-009 (FR-01)** delivers the private candidate profile, validated CRUD and optimistic revisions, following the CR-003/004 foundation.
+- **CR-010 (FR-02)** delivers document upload, metadata, text preview, tags, default selection and deletion. Explicitly selected, sourced suggestions can update the profile through CR-009.
+- **CR-011** hardens browser session bootstrap before either endpoint group handles personal data and verifies the candidate workflow on Windows and Edge.
+
 ## Dependencies
 
 - CR-001 blocks real AGY integration but not UI and fake adapter development.

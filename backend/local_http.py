@@ -19,8 +19,8 @@ def error(request: Request, status: int, code: str, message: str) -> JSONRespons
     )
 
 
-def data(request: Request, payload: dict) -> JSONResponse:
-    return JSONResponse({"data": payload, "error": None, "request_id": request.state.request_id})
+def data(request: Request, payload: dict, status: int = 200) -> JSONResponse:
+    return JSONResponse({"data": payload, "error": None, "request_id": request.state.request_id}, status)
 
 
 def matches(value: str | None, expected: str) -> bool:
@@ -28,9 +28,10 @@ def matches(value: str | None, expected: str) -> bool:
 
 
 class LocalSession:
-    def __init__(self, host: str, port: int) -> None:
+    def __init__(self, host: str, port: int, grant: str) -> None:
         self.authority = host if port == 80 else f"{host}:{port}"
         self.origin = f"http://{self.authority}"
+        self.grant = grant
         self.token = secrets.token_urlsafe(32)
         self.csrf = secrets.token_urlsafe(32)
 
@@ -49,6 +50,8 @@ class LocalSession:
                 or request.headers.get("sec-fetch-site", "same-origin") != "same-origin"
             ):
                 return error(request, 403, "invalid_client", "Open the local dashboard to start a session.")
+            if not matches(request.headers.get("x-careerreach-launch"), self.grant):
+                return error(request, 403, "launch_required", "Open CareerReach from the launcher.")
         elif (path == "/api" or path.startswith("/api/")) and (
             unsafe or path not in {"/api/v1/health", "/api/v1/ready"}
         ):

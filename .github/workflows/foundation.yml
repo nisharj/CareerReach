@@ -17,7 +17,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - shell: powershell
         run: .\scripts\setup-dev.ps1
-      - run: uv run --locked --no-sync ruff check backend desktop tests/test_foundation.py
+      - run: uv run --locked --no-sync ruff check backend desktop tests/test_foundation.py tests/test_workspace.py
       - run: uv run --locked --no-sync pytest -q
       - run: npm --prefix frontend test
       - run: npm --prefix frontend run test:e2e

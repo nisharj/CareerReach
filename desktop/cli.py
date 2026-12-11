@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from backend.config import Settings, load_settings
 from backend.runtime import app_version
-from desktop.server import LaunchError, active_instance, start_or_connect
+from desktop.server import Instance, LaunchError, active_instance, start_or_connect
 from scripts.phase0_agy_poc import AgyContractError, discover_agy, probe_version
 
 app = typer.Typer(add_completion=False, help="Open and inspect the CareerReach local dashboard.")
@@ -26,15 +26,15 @@ def settings_or_exit() -> Settings:
 def launch(open_browser: bool) -> None:
     settings = settings_or_exit()
 
-    def on_ready(url: str) -> None:
-        typer.echo(url)
+    def on_ready(instance: Instance) -> None:
+        typer.echo(instance.url)
         if open_browser:
             try:
-                if webbrowser.open(url):
+                if webbrowser.open(instance.access_url):
                     return
             except (OSError, webbrowser.Error):
                 pass
-            typer.echo("Open the URL above in your browser.", err=True)
+            typer.echo("Use careerreach url --access to open an authenticated dashboard.", err=True)
 
     try:
         start_or_connect(settings, on_ready)
@@ -101,13 +101,13 @@ def status() -> None:
 
 
 @app.command()
-def url() -> None:
+def url(access: bool = typer.Option(False, help="Print a private browser access link.")) -> None:
     """Print the verified running dashboard URL."""
     instance = active_instance(settings_or_exit())
     if instance is None:
         typer.echo("CareerReach is not running. Start it with careerreach web.", err=True)
         raise typer.Exit(1)
-    typer.echo(instance.url)
+    typer.echo(instance.access_url if access else instance.url)
 
 
 def main() -> None:

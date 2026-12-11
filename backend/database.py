@@ -61,11 +61,15 @@ class Database:
         with self.engine.connect() as connection:
             revision = MigrationContext.configure(connection).get_current_revision()
             connection.execute(text("SELECT key FROM settings LIMIT 1"))
+            connection.execute(text("SELECT id FROM candidate_profile LIMIT 1"))
+            connection.execute(text("SELECT id FROM resume_documents LIMIT 1"))
             if revision == ScriptDirectory.from_config(self.migration_config()).get_current_head():
                 return revision
         return None
 
     @contextmanager
-    def transaction(self) -> Iterator[Session]:
+    def transaction(self, *, write: bool = False) -> Iterator[Session]:
         with self.sessions.begin() as session:
+            if write:
+                session.connection().exec_driver_sql("BEGIN IMMEDIATE")
             yield session

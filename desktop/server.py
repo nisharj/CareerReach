@@ -13,7 +13,7 @@ from filelock import FileLock, Timeout
 
 from backend.app import create_app
 from backend.config import Settings
-from backend.runtime import HOST, instance_proof
+from backend.runtime import HOST, browser_grant, instance_proof
 
 
 class LaunchError(RuntimeError):
@@ -28,6 +28,10 @@ class Instance:
     @property
     def url(self) -> str:
         return f"http://{HOST}" if self.port == 80 else f"http://{HOST}:{self.port}"
+
+    @property
+    def access_url(self) -> str:
+        return f"{self.url}/#launch={browser_grant(self.secret)}"
 
 
 def active_instance(settings: Settings) -> Instance | None:
@@ -88,7 +92,7 @@ def _serve(settings: Settings, on_ready) -> None:
         def notify_ready() -> None:
             ready = _wait_for_instance(settings, cancel)
             if ready and not cancel.is_set():
-                on_ready(ready.url)
+                on_ready(ready)
 
         notifier = threading.Thread(target=notify_ready, daemon=True)
         config = uvicorn.Config(
@@ -123,7 +127,7 @@ def start_or_connect(settings: Settings, on_ready) -> None:
         instance = _wait_for_instance(settings, threading.Event(), deadline=time.monotonic() + 12)
         if instance is None:
             raise LaunchError("A CareerReach launcher holds the lock, but its server did not become ready.")
-        on_ready(instance.url)
+        on_ready(instance)
     else:
         try:
             _serve(settings, on_ready)

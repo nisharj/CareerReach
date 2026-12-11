@@ -8,16 +8,19 @@ The launcher opens `%USERPROFILE%\CareerReach\careerreach.db` by default. Startu
 
 Every SQLAlchemy connection enables foreign keys, WAL and a 5-second busy timeout. `Database.transaction()` commits on success and rolls back on error. Readiness checks the current Alembic head and probes the settings table. For recovery, stop the launcher before copying or restoring the private database. The tested downgrade to base removes the settings table and is for disposable databases.
 
+## Phase 2 schema
+
+Revision `0002` adds `candidate_profile` and `resume_documents` and preserves the Phase 1 `settings` table.
+
+- `candidate_profile` stores one validated JSON profile, an opaque revision and a UTC update time. The JSON contains contact data, education, skills, projects, experience, certifications, links and career preferences. The revision prevents overwriting concurrent edits or applying a stale suggestion review.
+- `resume_documents` stores an opaque ID, display title, original basename, MIME type, size, SHA-256, tags, default status, creation timestamp, original BLOB and extracted text. A unique hash prevents duplicate uploads. A partial unique index permits one default. Deleting the default leaves the designation empty until another is selected.
+
+The BLOB and metadata commit together. Keep backups private. Stop the launcher before making or restoring a copy of the workspace database. Restore a known-good backup for rollback of real data. The tested downgrade to revision `0001` drops both Phase 2 tables and is intended for disposable databases. A logical delete removes records from the app and does not securely erase old SQLite pages or backups.
+
 ## Planned entity groups
 
 | Entity/table | Important fields / constraints |
 | --- | --- |
-| `profiles` | `id`, `name`, `email`, `phone`, `location`, `career_preferences_json`, `updated_at` |
-| `education` | `id`, `profile_id`, `degree`, `major`, `institution`, `graduation_year`, `cgpa`, `backlogs` |
-| `skills` | `id`, `profile_id`, `name`, `level`, `evidence`, UNIQUE(profile_id, normalized_name) |
-| `projects` | `id`, `profile_id`, `name`, `technologies_json`, `description`, `repo_url`, `demo_url` |
-| `experience` / `certifications` | `profile_id`, details, date ranges or evidence |
-| `resumes` | `id`, `profile_id`, `display_name`, `category`, `file_path`, `sha256`, `mime`, `version`, `is_default`, `created_at` |
 | `companies` | `id`, `name`, `normalized_domain`, `location`, `industry`, `research_status` |
 | `contacts` | `id`, `company_id`, `name`, `role`, `normalized_email`, `verification_state`, `source_id`, `last_verified_at`, `do_not_contact` |
 | `jobs` | `id`, `company_id`, `title`, `canonical_url`, `external_id`, `location`, `status`, `posted_at`, `deadline_at`, `last_verified_at` |
@@ -48,7 +51,7 @@ Every SQLAlchemy connection enables foreign keys, WAL and a 5-second busy timeou
 
 ## Migrations and backups
 
-Version all schema changes with Alembic; never rebuild a user's database destructively. Test migration forward from previous version and export/restore. Atomic file operations for attached resume documents, and database transaction when metadata changes. Restrict local permissions to current user and redact sensitive backup contents from logs.
+Version all schema changes with Alembic and preserve existing data on upgrade. Test upgrades from the previous schema and export/restore. Store document bytes and metadata in one database transaction. Restrict local permissions to the current user and redact sensitive backup contents from logs.
 
 ## Data lifecycle
 

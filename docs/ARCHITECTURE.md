@@ -25,6 +25,12 @@ flowchart TD
 
 The FastAPI factory serves the compiled Vite dashboard and versioned API on the same origin. API requests enforce the exact Host and Origin, in-memory session authentication and CSRF tokens for protected writes. Health and readiness expose minimal diagnostics. The lifecycle applies private SQLite migrations and disposes the engine on shutdown.
 
+## Phase 2 candidate workspace
+
+The launcher derives a separate browser bootstrap secret from its private instance record. It opens a URL fragment that the dashboard exchanges for process-scoped credentials and removes from the address bar. Plain health, readiness and launcher status remain available without workspace access.
+
+The workspace router validates typed candidate edits and applies reviewed resume suggestions in SQLite write transactions. Resume metadata, original bytes and extracted text are stored atomically in SQLite. A bounded local subprocess extracts text from PDF or DOCX bytes, with a timeout, no shell and no parser diagnostics in server logs. The browser previews text and downloads original files only as attachments.
+
 ## Target components
 
 - **Desktop/CLI:** Typer launcher (`careerreach`, `careerreach web`, `doctor`, `status`, `backup`, `update`); process single-instance lock; safe start/stop; optional system tray.
