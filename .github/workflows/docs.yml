@@ -1,0 +1,21 @@
+name: Documentation checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate essential documentation
+        shell: bash
+        run: |
+          test -s README.md
+          test -s AGENTS.md
+          test -s docs/REQUIREMENTS.md
+          test -s docs/ARCHITECTURE.md
+          test -s docs/IMPLEMENTATION_PLAN.md
+          test -s docs/SECURITY.md
+          test -s docs/TESTING.md
+          echo "Blueprint documentation present. This is not an application build/test."
