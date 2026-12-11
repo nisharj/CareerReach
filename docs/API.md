@@ -1,0 +1,66 @@
+# HTTP and Event Contracts (v0.1)
+
+The Phase 1 API uses `http://127.0.0.1:<selected-port>/api/v1`. Responses include `request_id`, `data`, and `error`. Success returns `error: null`. An error returns `data: null` and an object with `code` and `message`. The same request ID appears in `X-Request-ID`.
+
+## Implemented in Phase 1
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| GET | `/api/v1/health` | Public liveness with `status: "ok"`. The launcher can request proof of server ownership with a fresh challenge. |
+| GET | `/api/v1/ready` | Public readiness with `status: "ready"` after a database and schema check. Returns 503 if storage is unavailable. |
+| POST | `/api/v1/session` | Returns an in-memory session token and CSRF token. Requires the exact dashboard Origin and `X-CareerReach-Client: dashboard`. |
+| GET | `/api/v1/system` | Requires `X-CareerReach-Session` and returns application version, bound port, database engine, and whether live sending is enabled. |
+
+The service accepts the exact Host `127.0.0.1:<selected-port>`. Cross-origin requests are rejected and cross-origin access is disabled. Unsafe API requests require a matching Origin and, after session bootstrap, `X-CareerReach-Session` and `X-CareerReach-CSRF`. Sessions expire on server restart. The dashboard retains credentials in memory and renews the session on a 401. The local browser security model relies on exact-origin comparison and explicit authorization headers. [MDN same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy) · [OWASP CSRF prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+
+## Planned API groups
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| GET | `/api/v1/agy/status` | Executable/version/auth test status without secret output |
+| GET/PUT | `/api/v1/profile` | Profile read/write with validation |
+| POST | `/api/v1/resumes` | multipart upload, validate size/type, compute hash |
+| GET | `/api/v1/resumes` | Resume list |
+| GET | `/api/v1/resumes/{id}` | Metadata/preview access under session auth |
+| POST | `/api/v1/jobs/discover` | Create async discovery task |
+| POST | `/api/v1/jobs/analyze` | URL or pasted JD: create analysis task |
+| POST | `/api/v1/jobs/{id}/match` | Compare against profile/resumes |
+| GET | `/api/v1/jobs` | Filtered list, provenance and freshness |
+| POST | `/api/v1/companies/discover` | Company/startup discovery |
+| POST | `/api/v1/contacts/discover` | Public contact research |
+| GET | `/api/v1/contacts` | Contact list with verification status |
+| POST | `/api/v1/campaigns` | Campaign draft with recipient list |
+| POST | `/api/v1/drafts/generate` | Generate personalized draft task |
+| POST | `/api/v1/drafts/{id}/validate` | Quality/duplicate/attachment validation |
+| POST | `/api/v1/drafts/{id}/approve` | Approval for exact revision/content digest |
+| POST | `/api/v1/drafts/{id}/send` | Idempotent provider request; **reject if not approved** |
+| GET/POST | `/api/v1/inbox`, `/api/v1/inbox/sync` | Read/sync career-related messages; no send side effects |
+| GET/POST | `/api/v1/applications` | List/create applications |
+| PATCH | `/api/v1/applications/{id}` | Allowed state transitions with history |
+| GET | `/api/v1/skills/gaps` | Aggregated gap report |
+| GET | `/api/v1/briefing` | Daily briefing, generated with data timestamps |
+| GET/POST | `/api/v1/reminders` | Manage reminder schedules |
+| POST | `/api/v1/assistant/chat` | Create AI task or message |
+| GET | `/api/v1/tasks/{id}` | Task state/result/error |
+| POST | `/api/v1/tasks/{id}/cancel` | Cancel pending/running task |
+| GET | `/api/v1/tasks/{id}/events` | SSE task event stream |
+| GET | `/api/v1/activity` | Filterable audit log |
+| POST | `/api/v1/backups` | Create verified archive |
+
+## Task model
+
+`task_id (UUID)`, `type`, `status (queued/running/awaiting_approval/completed/failed/cancelled)`, `created_at`, `started_at`, `finished_at`, `progress_summary`, `result`, `error_code` and `cancellation_requested`.
+
+SSE named events: `task.started`, `task.progress`, `task.result`, `task.error`, `task.completed`, `task.cancelled`, `task.awaiting_approval`. Emit JSON `task_id`, `event_id`, `timestamp`, `payload`. On reconnect, use `Last-Event-ID` to replay available events or fetch current task state.
+
+## Immutable approval contract
+
+Approval record must bind: `draft_id`, `revision`, `recipient_address`, `sender_account_id`, `subject_hash`, `body_hash`, `attachment_sha256_list`, `explicit_user_confirmed_at`, `expires_at`. An edit invalidates approval. External sending verifies immutable match transactionally. Provider message ID and idempotency key recorded.
+
+## Research quality model
+
+Shared resource fields: `source_url`, `retrieved_at`, `last_verified_at`, `verification_state`, `source_type` and `confidence_reason`. Verification enum: `publicly_verified`, `user_provided`, `inferred_unverified`, `unavailable`. Do not call an inferred email address verified.
+
+## HTTP security
+
+Even though bound to loopback, protect state-changing endpoints with local-session authorization, Origin allowlist and CSRF controls. Validate file uploads and URLs. Avoid exposing auth tokens through SSE and logs. OpenAPI generated from Pydantic contracts is the implementation authority once code exists.

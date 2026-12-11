@@ -1,0 +1,50 @@
+# Local secrets, private user data and auth state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets*.json
+config.local.json
+profile.json
+profile.json.bak
+careerreach.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+browser-profile/
+resumes/private/
+uploads/
+attachments/
+backups/
+logs/
+cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/test-results/
+coverage/
+
+# Windows / packaging
+build/
+dist/
+*.spec.local
+*.exe
+*.msi
+*.zip
+*.log
+Thumbs.db
+.DS_Store

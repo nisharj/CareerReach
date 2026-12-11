@@ -1,0 +1,24 @@
+name: Bug report
+description: Report reproducible application behavior
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs, environment and screenshots
+      description: Never paste tokens, resumes, private contact details or browser sessions.
+  - type: textarea
+    id: impact
+    attributes:
+      label: Risk and severity

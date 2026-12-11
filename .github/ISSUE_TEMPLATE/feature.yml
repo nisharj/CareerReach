@@ -1,0 +1,33 @@
+name: Feature / roadmap task
+description: Implement one bounded CareerReach capability
+title: "[Phase X] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and desired user outcome
+      description: Explain who needs this and why.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope, dependencies and relevant specifications
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security/privacy and external action implications
+  - type: textarea
+    id: tests
+    attributes:
+      label: Tests and verification plan
