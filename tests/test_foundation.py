@@ -17,6 +17,7 @@ from typer.testing import CliRunner
 from backend.app import create_app
 from backend.config import SOURCE_ROOT, Settings
 from backend.database import Database, SystemSetting
+from backend.runtime import browser_grant
 from desktop import cli
 from desktop.server import Instance, active_instance
 
@@ -63,7 +64,8 @@ def test_health_readiness_spa_and_safe_errors(settings):
 
 
 def test_local_session_origin_host_and_csrf(settings):
-    app = create_app(settings)
+    secret = "12" * 32
+    app = create_app(settings, instance_secret=secret)
 
     @app.post("/api/v1/test-write")
     def test_write():
@@ -82,6 +84,8 @@ def test_local_session_origin_host_and_csrf(settings):
             assert "Access-Control-Allow-Origin" not in denied.headers
 
         headers = {"Origin": ORIGIN, "X-CareerReach-Client": "dashboard"}
+        assert client.post("/api/v1/session", headers=headers).json()["error"]["code"] == "launch_required"
+        headers["X-CareerReach-Launch"] = browser_grant(secret)
         denied = client.post("/api/v1/session", headers={**headers, "Sec-Fetch-Site": "same-site"})
         assert denied.status_code == 403
         session = client.post("/api/v1/session", headers=headers)
@@ -107,14 +111,14 @@ def test_schema_migration_transactions_and_persistence(settings):
     database = Database(settings.database_path)
     database.migrate()
     database.migrate()
-    assert database.schema_revision() == "0001"
+    assert database.schema_revision() == "0002"
 
     with database.engine.begin() as connection:
         assert connection.execute(text("PRAGMA foreign_keys")).scalar_one() == 1
         assert connection.execute(text("PRAGMA journal_mode")).scalar_one() == "wal"
         assert connection.execute(text("PRAGMA busy_timeout")).scalar_one() == 5000
         tables = connection.execute(text("SELECT name FROM sqlite_master WHERE type = 'table'")).scalars()
-        assert set(tables) == {"settings", "alembic_version"}
+        assert set(tables) == {"settings", "alembic_version", "candidate_profile", "resume_documents"}
 
     with database.transaction() as session:
         session.add(SystemSetting(key="example", value_json='"persisted"'))
@@ -136,7 +140,7 @@ def test_schema_migration_transactions_and_persistence(settings):
         config.attributes["connection"] = connection
         command.downgrade(config, "base")
     reopened.migrate()
-    assert reopened.schema_revision() == "0001"
+    assert reopened.schema_revision() == "0002"
     reopened.engine.dispose()
 
 
@@ -144,7 +148,8 @@ def test_cli_commands_and_browser_failure(settings, monkeypatch):
     runner = CliRunner()
     monkeypatch.setattr(cli, "load_settings", lambda: settings)
     monkeypatch.setattr(cli, "discover_agy", lambda _path: None)
-    monkeypatch.setattr(cli, "start_or_connect", lambda _settings, ready: ready(ORIGIN))
+    instance = Instance(8765, "13" * 32)
+    monkeypatch.setattr(cli, "start_or_connect", lambda _settings, ready: ready(instance))
     opened = []
     def open_browser(url):
         opened.append(url)
@@ -152,12 +157,12 @@ def test_cli_commands_and_browser_failure(settings, monkeypatch):
 
     monkeypatch.setattr(cli.webbrowser, "open", open_browser)
     assert runner.invoke(cli.app, []).exit_code == 0
-    assert opened == [ORIGIN]
+    assert opened == [instance.access_url]
     assert runner.invoke(cli.app, ["web", "--no-browser"]).exit_code == 0
-    assert opened == [ORIGIN]
+    assert opened == [instance.access_url]
     fallback = runner.invoke(cli.app, ["web"])
     assert fallback.exit_code == 0
-    assert "Open the URL above" in fallback.output
+    assert "careerreach url --access" in fallback.output
     assert runner.invoke(cli.app, ["version"]).output.strip() == cli.app_version()
     assert "AGY: unavailable" in runner.invoke(cli.app, ["doctor"]).output
     assert runner.invoke(cli.app, ["status"]).output.strip() == "Stopped"
@@ -166,6 +171,7 @@ def test_cli_commands_and_browser_failure(settings, monkeypatch):
     monkeypatch.setattr(cli, "active_instance", lambda _settings: Instance(8765, "unused"))
     assert runner.invoke(cli.app, ["status"]).output.strip() == f"Running at {ORIGIN}"
     assert runner.invoke(cli.app, ["url"]).output.strip() == ORIGIN
+    assert runner.invoke(cli.app, ["url", "--access"]).output.strip().startswith(f"{ORIGIN}/#launch=")
     monkeypatch.setenv("CAREERREACH_PORT", "bogus")
     monkeypatch.setattr(cli, "load_settings", Settings)
     assert runner.invoke(cli.app, ["status"]).exit_code == 2

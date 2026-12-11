@@ -15,7 +15,8 @@ from starlette.exceptions import HTTPException
 from backend.config import Settings, load_settings
 from backend.database import Database
 from backend.local_http import LocalHTTPMiddleware, LocalSession, data, error
-from backend.runtime import HOST, app_version, instance_proof
+from backend.runtime import HOST, app_version, browser_grant, instance_proof
+from backend.workspace_api import workspace_router
 
 logger = logging.getLogger("careerreach.app")
 
@@ -25,8 +26,8 @@ def create_app(
 ) -> FastAPI:
     settings = settings or load_settings()
     port = port or settings.port
-    session = LocalSession(HOST, port)
     instance_secret = instance_secret or secrets.token_hex(32)
+    session = LocalSession(HOST, port, browser_grant(instance_secret))
     database = Database(settings.database_path)
     frontend: Path = settings.frontend_dir.resolve()
     version = app_version()
@@ -59,7 +60,12 @@ def create_app(
         return response
 
     @app.exception_handler(RequestValidationError)
-    async def validation_error(request: Request, _exc: RequestValidationError):
+    async def validation_error(request: Request, exc: RequestValidationError):
+        first = exc.errors()[0]
+        location = first["loc"]
+        field = ".".join(str(part) for part in location[1:])
+        if first["type"] != "extra_forbidden" and re.fullmatch(r"[a-z_0-9.]{1,100}", field):
+            return error(request, 422, "invalid_request", f"Check the value for {field}.")
         return error(request, 422, "invalid_request", "Request validation failed.")
 
     api = APIRouter(prefix="/api/v1")
@@ -89,6 +95,7 @@ def create_app(
     def system(request: Request):
         return data(request, {"version": version, "port": port, "database": "SQLite", "email_sending": False})
 
+    api.include_router(workspace_router(database))
     app.include_router(api)
 
     if (frontend / "assets").is_dir():

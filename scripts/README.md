@@ -7,7 +7,7 @@ Run these commands from the repository root on Windows. Install uv and Node.js 2
 .\scripts\start-dev.ps1
 ```
 
-The setup script installs locked Python and npm dependencies and builds the dashboard. Run `start-dev.ps1 -NoBrowser` to print the URL without opening the default browser. The first process serves in the foreground. Use Ctrl+C to stop it. Rebuild and restart after source changes.
+The setup script installs locked Python and npm dependencies and builds the dashboard. Run `start-dev.ps1 -NoBrowser` to print the URL without opening the default browser. From a private terminal, run `uv run --locked --no-sync careerreach url --access` to obtain the browser access link for that server. The first process serves in the foreground. Use Ctrl+C to stop it. Rebuild and restart after source changes.
 
 | Setting | Default or behavior |
 | --- | --- |
@@ -20,14 +20,14 @@ The setup script installs locked Python and npm dependencies and builds the dash
 ## Verification
 
 ```powershell
-uv run --locked --no-sync ruff check backend desktop tests/test_foundation.py
+uv run --locked --no-sync ruff check backend desktop tests/test_foundation.py tests/test_workspace.py
 uv run --locked --no-sync pytest -q
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend run test:e2e
 ```
 
-The browser test uses an isolated Edge session and a temporary workspace. Set `CAREERREACH_SCREENSHOT_DIR` to an existing output directory if you want the test to capture the overview and dark settings page.
+The browser tests use isolated Edge sessions and temporary workspaces. Set `CAREERREACH_SCREENSHOT_DIR` to capture the profile and resume-review screens using synthetic candidate data.
 
 ## Phase 0 proof-of-concept scripts
 

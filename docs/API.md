@@ -1,27 +1,41 @@
 # HTTP and Event Contracts (v0.1)
 
-The Phase 1 API uses `http://127.0.0.1:<selected-port>/api/v1`. Responses include `request_id`, `data`, and `error`. Success returns `error: null`. An error returns `data: null` and an object with `code` and `message`. The same request ID appears in `X-Request-ID`.
+The local API uses `http://127.0.0.1:<selected-port>/api/v1`. Responses include `request_id`, `data`, and `error`. Success returns `error: null`. An error returns `data: null` and an object with `code` and `message`. The same request ID appears in `X-Request-ID`.
 
-## Implemented in Phase 1
+## Implemented diagnostics and session
 
 | Method | Path | Behavior |
 | --- | --- | --- |
 | GET | `/api/v1/health` | Public liveness with `status: "ok"`. The launcher can request proof of server ownership with a fresh challenge. |
 | GET | `/api/v1/ready` | Public readiness with `status: "ready"` after a database and schema check. Returns 503 if storage is unavailable. |
-| POST | `/api/v1/session` | Returns an in-memory session token and CSRF token. Requires the exact dashboard Origin and `X-CareerReach-Client: dashboard`. |
+| POST | `/api/v1/session` | Returns an in-memory session token and CSRF token. Requires the exact dashboard Origin, `X-CareerReach-Client: dashboard`, and the launcher-issued secret in `X-CareerReach-Launch`. |
 | GET | `/api/v1/system` | Requires `X-CareerReach-Session` and returns application version, bound port, database engine, and whether live sending is enabled. |
 
-The service accepts the exact Host `127.0.0.1:<selected-port>`. Cross-origin requests are rejected and cross-origin access is disabled. Unsafe API requests require a matching Origin and, after session bootstrap, `X-CareerReach-Session` and `X-CareerReach-CSRF`. Sessions expire on server restart. The dashboard retains credentials in memory and renews the session on a 401. The local browser security model relies on exact-origin comparison and explicit authorization headers. [MDN same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy) · [OWASP CSRF prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+The service accepts the exact Host `127.0.0.1:<selected-port>`. Cross-origin requests are rejected and cross-origin access is disabled. Unsafe API requests require a matching Origin and, after session bootstrap, `X-CareerReach-Session` and `X-CareerReach-CSRF`. Sessions expire on server restart. The dashboard strips the launcher secret from the URL fragment and stores the exchanged session credentials in tab session storage when available. A restart requires reopening from the launcher or using `careerreach url --access`. The local browser security model relies on exact-origin comparison and explicit authorization headers. [MDN same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy) · [OWASP CSRF prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+
+## Implemented candidate workspace
+
+| Method | Path under `/api/v1` | Behavior |
+| --- | --- | --- |
+| GET | `/profile` | Return profile, revision and update time. Fields are null before creation. |
+| PUT | `/profile` | Save a validated `{profile, revision}` payload. Use null revision for a new profile. |
+| DELETE | `/profile` | Delete the profile with a JSON `{revision}` payload. |
+| POST | `/resumes` | Upload one raw PDF or DOCX with `Content-Type: application/octet-stream` and a percent-encoded basename in `X-CareerReach-Filename`. |
+| GET | `/resumes` | List resume metadata. |
+| GET | `/resumes/{id}` | Return metadata, extracted text and evidence-backed suggestions. |
+| GET | `/resumes/{id}/download` | Return the original bytes as an attachment. |
+| PATCH | `/resumes/{id}` | Replace display title and tags with `{title, tags}`. |
+| PUT | `/resumes/{id}/default` | Select the sole default resume. |
+| DELETE | `/resumes/{id}` | Remove the resume record, original bytes and preview. |
+| POST | `/resumes/{id}/approve` | Apply explicitly selected suggestion IDs using `{selected, revision}`. Only the values sourced from that resume can be applied. |
+
+Uploads return 201, invalid inputs return 422, oversized uploads return 413, and duplicate documents or stale profile revisions return 409. Deleting a resume leaves previously approved profile edits in place.
 
 ## Planned API groups
 
 | Method | Path | Behavior |
 | --- | --- | --- |
 | GET | `/api/v1/agy/status` | Executable/version/auth test status without secret output |
-| GET/PUT | `/api/v1/profile` | Profile read/write with validation |
-| POST | `/api/v1/resumes` | multipart upload, validate size/type, compute hash |
-| GET | `/api/v1/resumes` | Resume list |
-| GET | `/api/v1/resumes/{id}` | Metadata/preview access under session auth |
 | POST | `/api/v1/jobs/discover` | Create async discovery task |
 | POST | `/api/v1/jobs/analyze` | URL or pasted JD: create analysis task |
 | POST | `/api/v1/jobs/{id}/match` | Compare against profile/resumes |
@@ -63,4 +77,4 @@ Shared resource fields: `source_url`, `retrieved_at`, `last_verified_at`, `verif
 
 ## HTTP security
 
-Even though bound to loopback, protect state-changing endpoints with local-session authorization, Origin allowlist and CSRF controls. Validate file uploads and URLs. Avoid exposing auth tokens through SSE and logs. OpenAPI generated from Pydantic contracts is the implementation authority once code exists.
+Workspace reads require a local session. Writes also require the exact Origin and CSRF token. API responses are marked `no-store`. Profile validation uses the Pydantic contracts in `backend/workspace_schemas.py`.

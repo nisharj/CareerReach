@@ -1,6 +1,25 @@
 # Project status
 
-Phase 1 (Application Foundation) is implemented and verified locally on Windows. The roadmap completion gate includes PR review and remote CI. Phase 2 has not started.
+Phase 1 is merged in [PR #1](https://github.com/nisharj/CareerReach/pull/1). Phase 2 implements the candidate profile and resume workspace and is subject to PR review.
+
+## Phase 2 candidate workspace
+
+- Profile CRUD persists contact details, education, skills, projects, experience, certifications, links and career preferences. Revision checks prevent stale writes.
+- The resume library keeps multiple PDF or DOCX originals, tags, one optional default, text previews and document metadata in the private workspace database. It supports authenticated downloads and explicit deletion.
+- Deterministic extraction suggests labeled emails, comma-separated skills and supported web links. Users review the source text and choose which suggestions to apply. Scanned PDFs can be stored, but need manual entry when they have no selectable text. OCR is outside this phase.
+- Launcher-issued access links protect personal data from clients that only spoof browser headers. Reopen the dashboard from the launcher after a server restart. See [session and upload controls](SECURITY.md).
+
+### Phase 2 verification
+
+| Command | Result |
+| --- | --- |
+| `.\scripts\setup-dev.ps1` | Locked uv/npm setup and Vite 6.4.6 production build passed on Windows. |
+| `uv run --locked --no-sync ruff check backend desktop tests/test_foundation.py tests/test_workspace.py` | Passed. |
+| `uv run --locked --no-sync pytest -q` | 45 passed, 1 live AGY test skipped, and 1 Starlette TestClient deprecation warning. |
+| `npm.cmd --prefix frontend test` | 2 API tests passed. |
+| `npm.cmd --prefix frontend run test:e2e` | 4 Edge tests passed, including candidate workspace and locked-session coverage. |
+
+Backend tests also exercised upgrade from revision `0001`, preservation of system settings and candidate data across restart, duplicate and concurrent writes, unsafe upload rejection, and authorization before download or profile changes. [Profile screenshot](screenshots/phase2/careerreach-profile.png) · [Resume review screenshot](screenshots/phase2/careerreach-resume-review.png)
 
 ## Phase 1 foundation
 
@@ -10,7 +29,7 @@ Phase 1 (Application Foundation) is implemented and verified locally on Windows.
 - **CR-005** delivers the default Typer launcher plus `web`, `doctor`, `version`, `status`, and `url`. The first launcher runs in the foreground and other launches reuse the verified server. Ctrl+C shuts down the server.
 - Windows CI is configured to run locked development setup, Ruff, pytest, Vitest, the production build, and Playwright in Edge.
 
-## Verified locally
+## Phase 1 verification history
 
 | Command | Result |
 | --- | --- |
@@ -31,4 +50,4 @@ The regression suite covered the Phase 0 checks, foreign keys and WAL, migration
 - **CR-007** established the [approval-digest and idempotency proof of concept](../scripts/phase0_email_poc.py). Live sending remains disabled.
 - **CR-008** established packaging and browser feasibility in the [decision log](DECISIONS.md). Release packaging and the end-user installer belong to Phase 11.
 
-Phase 2 can build on the validated foundation after the review gate. Its first domain migration is expected to add profile and resume data.
+Phase 3 has not started. The opt-in live AGY quota follow-up remains open.

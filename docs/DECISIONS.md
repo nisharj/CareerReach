@@ -16,4 +16,6 @@
 | Phase 1 runtime uses a single same-origin FastAPI server | Implemented | Serves the Vite build and API on loopback. Exact Host and Origin, process-scoped session credentials and CSRF headers guard the browser boundary. |
 | Phase 1 launcher owns a foreground process | Implemented | A per-state-directory OS lock avoids duplicates. Socket reservation, fallback port, and authenticated challenge plus readiness handle occupied ports and stale records. Ctrl+C stops the server. |
 | Initial SQLite schema contains system settings only | Implemented | Workspace data goes outside the source tree. Apply the Alembic migration transactionally on startup. Domain tables ship with their owning phases. |
+| Launcher-issued browser bootstrap secret | Phase 2 | Require possession of a per-process secret plus exact Host and Origin and explicit session/CSRF headers. Keep the secret out of normal CLI output and HTTP URLs. |
+| Single SQLite transaction for candidate data and resume bytes | Phase 2 | Avoid path-based document access and partial filesystem writes. Bound bytes and parser work, use text-only previews, and apply only selected extracted facts. |
 | Daily 9 AM briefing, 5-day follow-up suggestion, 10 sends/day | Defaults, configurable | Conservative onboarding; not provider quotas |

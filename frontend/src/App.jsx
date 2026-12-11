@@ -11,6 +11,9 @@ import { Button } from './components/ui/button'
 import { Card } from './components/ui/card'
 import { modules, navigation } from './navigation'
 import { usePreferences } from './preferences'
+import { ProfilePage } from './workspace/ProfilePage'
+import { ResumesPage } from './workspace/ResumesPage'
+import { PageHeading } from './workspace/shared'
 
 const poll = { retry: false, refetchInterval: 15000 }
 
@@ -81,10 +84,6 @@ function ServiceCard({ icon: Icon, title, description, value }) {
   )
 }
 
-function PageHeading({ title, description }) {
-  return <div className="page-heading"><h1>{title}</h1><p>{description}</p></div>
-}
-
 function Overview({ health, ready }) {
   const isFetching = health.isFetching || ready.isFetching
   return (
@@ -115,8 +114,9 @@ function Overview({ health, ready }) {
         <div className="section-heading"><h2 id="workspace-heading">Career workspace</h2></div>
         <Card className="empty-card">
           <span className="empty-icon"><Layers3 size={24} aria-hidden="true" /></span>
-          <h3>No career activity to show</h3>
-          <p>Career modules are still in development. You can set your appearance and inspect the local app in Settings.</p>
+          <h3>Candidate workspace</h3>
+          <p>Keep your career details and resume versions together.</p>
+          <Link to="/profile" className="ui-button">Open profile <ArrowRight size={15} aria-hidden="true" /></Link>
           <Link to="/settings" className="ui-button">Open settings <ArrowRight size={15} aria-hidden="true" /></Link>
         </Card>
       </section>
@@ -221,7 +221,9 @@ export function App() {
           <Routes>
             <Route path="/" element={<Overview {...services} />} />
             <Route path="/settings" element={<SettingsPage />} />
-            {modules.filter(({ path }) => path !== '/' && path !== '/settings').map(({ path, label, icon }) => (
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/resumes" element={<ResumesPage />} />
+            {modules.filter(({ path }) => !['/', '/settings', '/profile', '/resumes'].includes(path)).map(({ path, label, icon }) => (
               <Route key={path} path={path} element={<ModulePlaceholder name={label} icon={icon} />} />
             ))}
             <Route path="*" element={

@@ -1,6 +1,6 @@
 # CareerReach AI
 
-**Status:** The Phase 1 application foundation runs from a Windows source checkout. See [project status](docs/PROJECT_STATUS.md) for verification and remaining gates.
+**Status:** The Windows source checkout includes the candidate profile and resume workspace. See [project status](docs/PROJECT_STATUS.md) for verification and review gates.
 
 CareerReach is a **Windows-first, local-first AI career assistant**. It opens a browser dashboard from an installed CLI/EXE, works with the user's **already-installed Antigravity (`agy`) CLI**, stores private information locally, and supports job/startup discovery, public hiring-contact research, eligibility and resume analysis, approval-based email outreach, application tracking, skill insights and reminders.
 
@@ -52,6 +52,10 @@ uv run --locked --no-sync careerreach
 ```
 
 The first launcher owns the foreground server. Keep that terminal open and use Ctrl+C to stop it. Another invocation connects to the running instance. Use `.\scripts\start-dev.ps1 -NoBrowser` to print the URL without a browser launch. From another terminal, run `uv run --locked --no-sync careerreach status`, replacing `status` with `url` or `version` as needed.
+
+Open **Profile** to save or edit your candidate details. In **Resumes**, upload a PDF or DOCX, select it to preview extracted text, and approve individual suggestions before they change your profile. You can tag documents and select a default resume.
+
+For a manual browser launch, run `uv run --locked --no-sync careerreach url --access` in a private terminal and open the access link. Plain `url` output identifies the server. An existing browser tab needs a fresh access link after a server restart.
 
 The built dashboard and API share an origin. Local state defaults to `%LOCALAPPDATA%\CareerReach`, with SQLite in `%USERPROFILE%\CareerReach`. See [development scripts and verification](scripts/README.md).
 
