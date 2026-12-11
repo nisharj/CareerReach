@@ -17,6 +17,7 @@ Phase 1 (Application Foundation) is implemented and verified locally on Windows.
 | `.\scripts\setup-dev.ps1` | Locked uv and npm setup completed with Python 3.11 and Node.js 20.19.6. The production build completed with Vite 6.4.6. |
 | `uv run --locked --no-sync ruff check backend desktop tests/test_foundation.py` | Passed. |
 | `uv run --locked --no-sync pytest -q` | 29 passed, 1 skipped by live AGY opt-in. Starlette emitted one TestClient deprecation warning. |
+| `$env:CAREERREACH_LIVE_AGY = '1'; uv run --locked --no-sync pytest -q -m live_agy --tb=short` | 1 failed, 29 deselected. The guarded turn returned `ERROR`, and a diagnostic retry found quota-related output. [AGY follow-up](https://github.com/nisharj/CareerReach/issues/2). |
 | `npm.cmd --prefix frontend test` | 2 Vitest API tests passed. |
 | `npm.cmd --prefix frontend run test:e2e` | 2 tests passed in Edge against the built dashboard. |
 | `.\scripts\start-dev.ps1 -NoBrowser` | Printed a verified loopback URL. Ctrl+C emitted the shutdown event, removed the instance record, and preserved the workspace database. |
