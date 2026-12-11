@@ -1,6 +1,16 @@
 # Project status
 
-Phase 1 is merged in [PR #1](https://github.com/nisharj/CareerReach/pull/1). Phase 2 implements the candidate profile and resume workspace and is subject to PR review.
+Phase 1 is merged in [PR #1](https://github.com/nisharj/CareerReach/pull/1). The initial Phase 2 candidate profile and resume workspace is merged in [PR #3](https://github.com/nisharj/CareerReach/pull/3). Resume-first onboarding is a Phase 2 follow-up.
+
+## Resume-first onboarding follow-up
+
+New users can upload a resume or start manually, see the automatically analyzed draft, complete relevant questions and confirm the edited profile. The workspace keeps the stage and saved draft across restarts. Returning users go directly to the dashboard. Later uploads compare source facts against the saved profile and bind any approval to that revision.
+
+Migration `0003` preserves existing profiles, resumes and system settings. Local extraction recognizes supported plain-text headings, labels and structured entries. Complex layouts and image-only resumes may require manual edits. Tests exercise unavailable, quota-limited and invalid-output provider fallback with fakes. The application has no live AGY provider configured for onboarding.
+
+Local Windows checks passed. Ruff passed with `uv run --locked --no-sync ruff check backend desktop tests/test_foundation.py tests/test_workspace.py`. Pytest reported 50 passed and one live AGY opt-in skip with `uv run --locked --no-sync pytest -q`, plus the existing TestClient deprecation warning. The frontend reported 2 Vitest tests, a successful Vite production build, and 6 Playwright tests in Edge with `npm.cmd --prefix frontend test`, `npm.cmd --prefix frontend run build`, and `npm.cmd --prefix frontend run test:e2e`.
+
+[Upload](screenshots/onboarding/01-upload.png) · [Analysis](screenshots/onboarding/02-analyze.png) · [Questions](screenshots/onboarding/03-questions.png) · [Review](screenshots/onboarding/04-review.png)
 
 ## Phase 2 candidate workspace
 

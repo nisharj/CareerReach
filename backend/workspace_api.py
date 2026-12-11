@@ -12,13 +12,12 @@ from sqlalchemy.orm import Session, undefer
 
 from backend.database import Database
 from backend.local_http import data, error
+from backend.onboarding_extract import apply_facts, compare, extract
 from backend.resume_extract import MAX_FILE, MIME, DocumentError, DocumentTooLarge, document_filename
 from backend.resume_worker import extract_document
-from backend.workspace_models import CandidateProfile, Resume
+from backend.workspace_models import CandidateProfile, Onboarding, Resume
 from backend.workspace_schemas import (
-    EMAIL,
     Approval,
-    Link,
     Profile,
     ProfileSave,
     ProfileVersion,
@@ -56,49 +55,6 @@ def metadata(row: Resume) -> dict:
         "size": row.size, "sha256": row.sha256, "tags": row.tags, "is_default": row.is_default,
         "created_at": row.created_at,
     }
-
-
-def suggestions(text: str) -> list[dict]:
-    result = []
-    for raw in text.splitlines():
-        line = raw.strip()
-        label, _, value = line.partition(":")
-        value = value.strip()
-        field = label.casefold()
-        if field == "email":
-            email_seen = any(item["field"] == "email" for item in result)
-            if len(value) <= 250 and EMAIL.fullmatch(value) and not email_seen:
-                result.append({"field": "email", "value": value, "evidence": line})
-        elif field == "skills" and len(line) <= 1500:
-            for skill in value.split(","):
-                skill = skill.strip()
-                item = {"field": "skills", "value": skill, "evidence": line}
-                if 0 < len(skill) <= 160 and item not in result:
-                    result.append(item)
-        elif field in {"portfolio", "website", "linkedin", "github"} and len(line) <= 250:
-            try:
-                link = Link(label=label.strip(), url=value.strip()).model_dump(mode="json")
-            except ValidationError:
-                continue
-            result.append({"field": "links", "value": link, "evidence": line})
-        if len(result) >= 50:
-            break
-    return [{"id": index, **item} for index, item in enumerate(result[:50])]
-
-
-def review(profile: Profile, selected: list[dict]) -> Profile:
-    details = profile.model_dump(mode="json")
-    for item in selected:
-        field, value = item["field"], item["value"]
-        if field == "email":
-            details["email"] = value
-        elif field == "skills" and not any(
-            skill["name"].casefold() == value.casefold() for skill in details["skills"]
-        ):
-            details["skills"].append({"name": value})
-        elif field == "links" and not any(link["url"] == value["url"] for link in details["links"]):
-            details["links"].append(value)
-    return Profile.model_validate(details)
 
 
 def changed(request: Request):
@@ -147,6 +103,8 @@ def workspace_router(database: Database) -> APIRouter:
                 return changed(request)
             if row:
                 session.delete(row)
+            if onboarding := session.get(Onboarding, 1):
+                session.delete(onboarding)
             return data(request, snapshot(None))
 
     @router.get("/resumes")
@@ -191,8 +149,12 @@ def workspace_router(database: Database) -> APIRouter:
             row = session.get(Resume, resume_id, options=(undefer(Resume.extracted_text),))
             if row is None:
                 return missing_resume(request)
+            profile = get_profile(session)
+            facts = extract(row.extracted_text).facts
             return data(request, {
-                **metadata(row), "text": row.extracted_text, "suggestions": suggestions(row.extracted_text),
+                **metadata(row), "text": row.extracted_text,
+                "suggestions": compare(profile.details if profile else {}, facts),
+                "profile_revision": profile.revision if profile else None,
             })
 
     @router.get("/resumes/{resume_id}/download")
@@ -246,12 +208,17 @@ def workspace_router(database: Database) -> APIRouter:
             row = get_profile(session)
             if payload.revision != (row.revision if row else None):
                 return changed(request)
-            available = suggestions(document.extracted_text)
+            available = extract(document.extracted_text).facts
             if max(payload.selected) >= len(available):
                 return error(request, 422, "invalid_suggestion", "Choose suggestions from this resume.")
             profile = Profile.model_validate(row.details) if row else Profile()
             try:
-                approved = review(profile, [available[index] for index in dict.fromkeys(payload.selected)])
+                selected = [available[index] for index in dict.fromkeys(payload.selected)]
+                scalar_fields = [fact["field"] for fact in selected if not isinstance(fact["value"], dict)
+                                 and fact["field"] != "skills"]
+                if len(set(scalar_fields)) != len(scalar_fields):
+                    return error(request, 422, "ambiguous_suggestion", "Choose one value per field.")
+                approved = apply_facts(profile, selected)
             except ValidationError:
                 return error(request, 422, "profile_limit", "The updates exceed the profile field limits.")
             return data(request, save_profile(session, row, approved))

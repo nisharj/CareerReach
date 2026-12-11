@@ -63,7 +63,15 @@ class CareerPreferences(WorkspaceInput):
     locations: ShortText = ""
     work_arrangement: ShortText = ""
     availability: ShortText = ""
+    employment_type: ShortText = ""
+    relocation: ShortText = ""
+    salary_expectations: ShortText = ""
     notes: Notes = ""
+
+
+class Achievement(WorkspaceInput):
+    name: Label
+    description: Notes = ""
 
 
 class Profile(WorkspaceInput):
@@ -77,6 +85,7 @@ class Profile(WorkspaceInput):
     projects: list[Project] = Field(default_factory=list, max_length=50)
     experience: list[Experience] = Field(default_factory=list, max_length=50)
     certifications: list[Certification] = Field(default_factory=list, max_length=50)
+    achievements: list[Achievement] = Field(default_factory=list, max_length=50)
     links: list[Link] = Field(default_factory=list, max_length=50)
     preferences: CareerPreferences = Field(default_factory=CareerPreferences)
 

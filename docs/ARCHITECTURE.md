@@ -89,3 +89,9 @@ Compile Vite SPA to static assets; serve through FastAPI. Package Python runtime
 - **ADR-004:** Human in the loop required for every external email/job submission; permission checked in backend.
 - **ADR-005:** First-party provider email API preferred for reliability where feasible; browser fallback is isolated and optional.
 - **ADR-006:** Explicit schema validation and provenance rather than trusting free-form AI responses.
+
+## Resume-first onboarding
+
+On the dashboard the frontend reads the protected onboarding snapshot. The server keeps a revisioned draft, source facts and classifications in SQLite. Confirmation saves the profile and selects the default resume in one transaction. Resume review compares against the saved profile and returns the revision used for that comparison.
+
+The local extractor consumes text from the existing PDF/DOCX parser. The structured extractor interface requires explicit consent and checks schema and source evidence before use. Phase 2 configures only the deterministic extractor. A guarded remote provider can implement the interface in a later phase.
