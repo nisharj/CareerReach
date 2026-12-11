@@ -51,11 +51,18 @@ async function localDashboard({}, use) {
   }
 }
 
-const test = base.extend({ dashboardUrl: [localDashboard, { scope: 'worker' }] })
+const test = base.extend({ dashboardUrl: localDashboard })
+
+async function returningDashboard(page) {
+  await page.route('**/api/v1/onboarding', (route) => route.fulfill({
+    json: { data: { completed: true, completeness: 100, questions: [], default_resume: null } },
+  }))
+}
 
 test('built dashboard opens in Edge and uses the live local API', async ({ page, dashboardUrl }) => {
   const pageErrors = []
   page.on('pageerror', (error) => pageErrors.push(error.message))
+  await returningDashboard(page)
   await page.goto(dashboardUrl)
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
   await expect(page.getByText('Local server online')).toBeVisible()
@@ -77,6 +84,7 @@ test('built dashboard opens in Edge and uses the live local API', async ({ page,
 })
 
 test('status and settings components show loading, failure and recovery', async ({ page, dashboardUrl }) => {
+  await returningDashboard(page)
   let releaseReadiness
   const waiting = new Promise((resolve) => { releaseReadiness = resolve })
   let checkCount = 0
@@ -187,4 +195,59 @@ test('opening a private route without a launcher grant shows a locked workspace'
   await page.goto(new URL('/profile', dashboardUrl).href)
   await expect(page.getByRole('alert')).toContainText('Open CareerReach from the launcher')
   await expect(page.getByLabel('Full name')).toHaveCount(0)
+})
+
+test('resume-first wizard restores progress and confirms the initial default', async ({ page, dashboardUrl }) => {
+  async function screenshot(name) {
+    if (process.env.CAREERREACH_ONBOARDING_SCREENSHOTS) {
+      await page.screenshot({ path: join(process.env.CAREERREACH_ONBOARDING_SCREENSHOTS, name) })
+    }
+  }
+
+  await page.goto(dashboardUrl)
+  await expect(page.getByRole('heading', { name: 'Upload resume' })).toBeVisible()
+  await screenshot('01-upload.png')
+  await page.getByLabel('Onboarding resume').setInputFiles({
+    name: 'candidate.pdf', mimeType: 'application/pdf', buffer: fixturePdf('Skills: Python, SQL'),
+  })
+  await page.getByRole('button', { name: 'Upload and continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Analyze resume' })).toBeVisible()
+  await expect(page.getByText('Profile details are ready to review.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Analyze resume' })).toBeVisible()
+  await screenshot('02-analyze.png')
+  await page.getByRole('button', { name: 'Continue to questions' }).click()
+  await expect(page.getByRole('heading', { name: 'Complete missing information' })).toBeVisible()
+  await page.getByLabel('What name should appear on your profile?').fill('Sample Candidate')
+  await page.getByLabel('What roles are you targeting?').fill('Software Engineer')
+  await screenshot('03-questions.png')
+  await page.getByRole('button', { name: 'Save progress' }).click()
+  await expect(page.getByText('Progress saved.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Complete missing information' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue to review' }).click()
+  await expect(page.getByLabel('Skill name').first()).toHaveValue('Python')
+  await expect(page.getByLabel('Full name')).toHaveValue('Sample Candidate')
+  await page.getByText('Show extracted information and source text').click()
+  await screenshot('04-review.png')
+  await expect(page.getByRole('button', { name: 'Confirm profile' })).toBeDisabled()
+  await page.getByLabel('I have reviewed this profile and want to save it.').check()
+  await page.getByRole('button', { name: 'Confirm profile' }).click()
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+  await expect(page.getByText('candidate', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '29')
+})
+
+test('manual onboarding is skippable and enters the dashboard', async ({ page, dashboardUrl }) => {
+  await page.goto(dashboardUrl)
+  await page.getByRole('button', { name: 'Continue without a resume' }).click()
+  await page.getByRole('button', { name: 'Continue to questions' }).click()
+  await page.getByLabel('What name should appear on your profile?').fill('Manual Candidate')
+  await page.getByRole('button', { name: 'Continue to review' }).click()
+  await expect(page.getByLabel('Full name')).toHaveValue('Manual Candidate')
+  await page.getByLabel('I have reviewed this profile and want to save it.').check()
+  await page.getByRole('button', { name: 'Confirm profile' }).click()
+  await expect(page.getByText('No default resume selected.')).toBeVisible()
 })

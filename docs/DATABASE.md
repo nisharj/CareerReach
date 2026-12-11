@@ -56,3 +56,7 @@ Version all schema changes with Alembic and preserve existing data on upgrade. T
 ## Data lifecycle
 
 User controls delete/export. Set configurable retention for message bodies, AI conversation history and research cache. Revoking an email account clears provider session/credential reference without deleting user-owned application history by default.
+
+## Revision 0003
+
+`candidate_onboarding` stores the singleton stage, optional source resume ID, extraction status, draft profile JSON, source facts, field states and optimistic revision. A deleted source resume clears the foreign key. Confirmation removes the duplicate draft payload and retains the source facts and confirmed field states. Deleting the profile also clears this record. Downgrading to `0002` removes onboarding progress and provenance while preserving profile, resume and system data.

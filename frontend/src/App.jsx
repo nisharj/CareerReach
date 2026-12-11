@@ -13,6 +13,7 @@ import { modules, navigation } from './navigation'
 import { usePreferences } from './preferences'
 import { ProfilePage } from './workspace/ProfilePage'
 import { ResumesPage } from './workspace/ResumesPage'
+import { Onboarding, WorkspaceSummary } from './workspace/Onboarding'
 import { PageHeading } from './workspace/shared'
 
 const poll = { retry: false, refetchInterval: 15000 }
@@ -85,10 +86,16 @@ function ServiceCard({ icon: Icon, title, description, value }) {
 }
 
 function Overview({ health, ready }) {
+  const onboarding = useQuery({
+    queryKey: ['onboarding'], queryFn: ({ signal }) => api.onboarding(signal), retry: false,
+  })
+  if (onboarding.isPending) return <p role="status">Loading your workspace…</p>
+  if (onboarding.isSuccess && !onboarding.data.completed) return <Onboarding state={onboarding.data} />
   const isFetching = health.isFetching || ready.isFetching
   return (
     <>
       <PageHeading title="Overview" description="Check your local services and find your way around CareerReach." />
+      <div className="workspace-section"><WorkspaceSummary state={onboarding.data} /></div>
       <section aria-labelledby="service-heading">
         <div className="section-heading">
           <h2 id="service-heading">System status</h2>
