@@ -78,3 +78,11 @@ Shared resource fields: `source_url`, `retrieved_at`, `last_verified_at`, `verif
 ## HTTP security
 
 Workspace reads require a local session. Writes also require the exact Origin and CSRF token. API responses are marked `no-store`. Profile validation uses the Pydantic contracts in `backend/workspace_schemas.py`.
+
+## Resume-first onboarding
+
+- `GET /api/v1/onboarding` returns completion, current stage, draft, evidence, field states, follow-up questions, completeness and the default resume. Completeness measures the seven onboarding prompts and is independent of work experience or salary expectations.
+- `POST /api/v1/onboarding/start` accepts an existing uploaded `resume_id` or null for manual entry.
+- `POST /api/v1/onboarding/analyze` accepts `{revision}` and runs local extraction for the selected document. `PUT /api/v1/onboarding` accepts `{revision, stage, profile}` and persists a validated draft.
+- `POST /api/v1/onboarding/confirm` requires `{revision, profile, confirmed: true}` and the review stage. Revision mismatches return 409.
+- Resume detail reports each proposed update with its source text, status and comparison revision. Approval uses that revision and rejects multiple proposed values for the same scalar.

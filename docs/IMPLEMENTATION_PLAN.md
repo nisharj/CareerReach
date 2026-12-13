@@ -58,3 +58,7 @@ Each phase has an owner, issue(s), acceptance criteria, a demo and reproducible 
 ## Default delivery cadence
 
 Small vertical slices, ideally one independently reviewable feature per PR. Prioritize functional and safe email drafting + application tracking over ambitious auto-discovery claims. Do not estimate work as guaranteed calendar deadlines; availability and AGY/provider capabilities are unknown.
+
+## Phase 2 onboarding enhancement
+
+Extend CR-009 through CR-011 with resume-first onboarding, progress recovery, revision-bound resume comparison and an evidence-based workspace summary. Validate a migration from `0002`, manual completion, and the consent/fallback contract with fakes. Live AGY integration and orchestration remain deferred.

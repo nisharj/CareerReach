@@ -85,3 +85,7 @@ All 19 modules are in the final product scope; priorities determine delivery ord
 4. Research availability and contact verification limits from public sources.
 
 See [ROADMAP](IMPLEMENTATION_PLAN.md) for gates; do not assume completion.
+
+## Phase 2 resume-first onboarding
+
+New users start with an upload or manual entry, local analysis, missing-information questions, and an editable review. Saving progress retains the draft. Confirmation creates the profile and selects the initial resume as default. Returning users with an existing profile see the dashboard directly. Later uploads propose new, changed or conflicting facts for explicit approval. Missing experience and salary expectations are optional.

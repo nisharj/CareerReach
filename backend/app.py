@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException
 from backend.config import Settings, load_settings
 from backend.database import Database
 from backend.local_http import LocalHTTPMiddleware, LocalSession, data, error
+from backend.onboarding_api import onboarding_router
 from backend.runtime import HOST, app_version, browser_grant, instance_proof
 from backend.workspace_api import workspace_router
 
@@ -96,6 +97,7 @@ def create_app(
         return data(request, {"version": version, "port": port, "database": "SQLite", "email_sending": False})
 
     api.include_router(workspace_router(database))
+    api.include_router(onboarding_router(database))
     app.include_router(api)
 
     if (frontend / "assets").is_dir():

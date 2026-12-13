@@ -111,14 +111,16 @@ def test_schema_migration_transactions_and_persistence(settings):
     database = Database(settings.database_path)
     database.migrate()
     database.migrate()
-    assert database.schema_revision() == "0002"
+    assert database.schema_revision() == "0003"
 
     with database.engine.begin() as connection:
         assert connection.execute(text("PRAGMA foreign_keys")).scalar_one() == 1
         assert connection.execute(text("PRAGMA journal_mode")).scalar_one() == "wal"
         assert connection.execute(text("PRAGMA busy_timeout")).scalar_one() == 5000
         tables = connection.execute(text("SELECT name FROM sqlite_master WHERE type = 'table'")).scalars()
-        assert set(tables) == {"settings", "alembic_version", "candidate_profile", "resume_documents"}
+        assert set(tables) == {
+            "settings", "alembic_version", "candidate_profile", "resume_documents", "candidate_onboarding",
+        }
 
     with database.transaction() as session:
         session.add(SystemSetting(key="example", value_json='"persisted"'))
@@ -140,7 +142,7 @@ def test_schema_migration_transactions_and_persistence(settings):
         config.attributes["connection"] = connection
         command.downgrade(config, "base")
     reopened.migrate()
-    assert reopened.schema_revision() == "0002"
+    assert reopened.schema_revision() == "0003"
     reopened.engine.dispose()
 
 

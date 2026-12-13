@@ -6,6 +6,7 @@ import { api } from '@/api'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ActionMessage, PageHeading, WorkspaceQuery } from './shared'
+import { formatFact } from './Onboarding'
 
 const maxFile = 8 * 1024 * 1024
 
@@ -58,9 +59,11 @@ function ResumeReview({ resume }) {
   const client = useQueryClient()
   const profile = useQuery({ queryKey: ['profile'], queryFn: ({ signal }) => api.profile(signal), retry: false })
   const approval = useMutation({
-    mutationFn: () => api.approve(resume.id, selected, profile.data.revision),
+    mutationFn: () => api.approve(resume.id, selected, resume.profile_revision),
     onSuccess: (result) => {
       client.setQueryData(['profile'], result)
+      client.invalidateQueries({ queryKey: ['resume', resume.id] })
+      client.invalidateQueries({ queryKey: ['onboarding'] })
       setSelected([])
     },
   })
@@ -74,18 +77,16 @@ function ResumeReview({ resume }) {
         {({ profile: current }) => (
           <>
             <fieldset className="workspace-stack" disabled={approval.isPending}>
-              {resume.suggestions.map(({ id, field, value, evidence }) => (
+              {resume.suggestions.map(({ id, field, value, evidence, status, current: existing }) => (
                 <label className="resume-suggestion" key={id}>
                   <input type="checkbox" checked={selected.includes(id)} onChange={(event) => {
                     approval.reset()
                     setSelected(event.target.checked ? [...selected, id] : selected.filter((item) => item !== id))
                   }} />
                   <span>
-                    <strong>{fieldNames[field]} · {field === 'links' ? value.url : value}</strong>
+                    <strong>{fieldNames[field] ?? field.replace('preferences.', '').replaceAll('_', ' ')} · {formatFact(value)}</strong>
                     <small>{evidence}</small>
-                    {field === 'email' && current?.email && current.email !== value && (
-                      <small>Replaces the saved email {current.email}.</small>
-                    )}
+                    <small>{status}{existing ? ' · Saved value: ' + formatFact(existing) : ''}</small>
                   </span>
                 </label>
               ))}
@@ -97,7 +98,12 @@ function ResumeReview({ resume }) {
       </WorkspaceQuery>
       <ActionMessage error={approval.error} notice={approval.isSuccess ? 'Selected updates saved to your profile.' : ''} />
       {approval.error?.status === 409 && (
-        <div><Button onClick={() => { setSelected([]); approval.reset(); profile.refetch() }}>Reload profile for review</Button></div>
+        <div><Button onClick={() => {
+          setSelected([])
+          approval.reset()
+          profile.refetch()
+          client.invalidateQueries({ queryKey: ['resume', resume.id] })
+        }}>Reload profile for review</Button></div>
       )}
     </section>
   )
@@ -128,6 +134,7 @@ function ResumeDetail({ resume, onDelete }) {
       if (action !== 'download') {
         client.invalidateQueries({ queryKey: ['resumes'] })
         client.invalidateQueries({ queryKey: ['resume', resume.id] })
+        client.invalidateQueries({ queryKey: ['onboarding'] })
       }
       setNotice({ save: 'Resume details saved.', default: 'Default resume updated.', download: 'Download started.' }[action] ?? '')
     },

@@ -40,3 +40,7 @@ The upload API enforces a PDF/DOCX allowlist, an 8 MiB streaming cap, Windows fi
 ## Emergency controls
 
 User can stop all tasks, disable email account adapter, revoke credentials, clear persisted sessions, view pending approval queue, disable startup service and export/delete local data. Provide safe rollback for failed upgrades.
+
+## Onboarding boundary
+
+Onboarding uses the established launcher grant, tab session and CSRF checks. Resume text and quoted evidence are handled as data and rendered as text. The application sends no resume content to AGY. Any future structured provider must obtain explicit consent that explains possible online processing, preserve the isolated Phase 0 tool-denial controls, and fall back on local parsing if the service is unavailable, quota-limited or produces invalid output. Launcher fragments are stripped before workspace calls and ordinary CLI output omits the grant.

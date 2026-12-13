@@ -165,3 +165,11 @@ h3 { font-weight: 650; }
 .resume-suggestion input { margin-top: 4px; }
 @media (max-width: 900px) { .resume-layout { grid-template-columns: 1fr; } }
 @media (max-width: 510px) { .workspace-fields { grid-template-columns: 1fr; } }
+
+.onboarding-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; }
+.onboarding-steps li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); }
+.onboarding-steps li[aria-current] { color: var(--accent-foreground); background: var(--accent); font-weight: 650; border-color: var(--accent); }
+.onboarding-steps li span { display: grid; place-items: center; min-width: 25px; height: 25px; border-radius: 50%; background: var(--card); }
+.onboarding-evidence, .workspace-missing { display: grid; gap: 8px; list-style: disc inside; margin: 10px 0; overflow-wrap: anywhere; }
+progress { display: block; width: 100%; margin-top: 6px; accent-color: var(--primary); }
+@media (max-width: 740px) { .onboarding-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

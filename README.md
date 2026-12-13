@@ -79,3 +79,7 @@ Track work using the [roadmap and dependency gates](docs/IMPLEMENTATION_PLAN.md)
 ## Reference
 
 [placementOps](https://github.com/RAN-GAN/placementOps) is a reference for a local-first CLI installer + embedded browser dashboard + AGY user experience. CareerReach is a separate Python/JavaScript application with a different feature set.
+
+## First launch
+
+CareerReach opens onboarding until a profile is saved. Upload a resume or continue manually, review the local extraction, answer the remaining questions you want to answer, and confirm the profile. Use **Save progress** to resume from a saved draft after closing the application. The initial resume becomes the default on confirmation. Later uploads offer reviewed updates from **Resumes**. Extraction works locally on supported text patterns. Scanned resumes and formats it does not recognize can be completed manually.

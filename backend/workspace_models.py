@@ -1,4 +1,4 @@
-from sqlalchemy import JSON, Boolean, CheckConstraint, Index, LargeBinary, String, text
+from sqlalchemy import JSON, Boolean, CheckConstraint, ForeignKey, Index, LargeBinary, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.database import Base
@@ -31,3 +31,17 @@ class Resume(Base):
     tags: Mapped[list[str]] = mapped_column(JSON)
     is_default: Mapped[bool] = mapped_column(Boolean)
     created_at: Mapped[str]
+
+
+class Onboarding(Base):
+    __tablename__ = "candidate_onboarding"
+    __table_args__ = (CheckConstraint("id = 1", name="single_onboarding"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    stage: Mapped[int]
+    resume_id: Mapped[str | None] = mapped_column(ForeignKey("resume_documents.id", ondelete="SET NULL"))
+    status: Mapped[str]
+    draft: Mapped[dict] = mapped_column(JSON)
+    facts: Mapped[list] = mapped_column(JSON)
+    fields: Mapped[dict] = mapped_column(JSON)
+    revision: Mapped[str] = mapped_column(String(32))

@@ -10,7 +10,8 @@ import { ActionMessage, PageHeading, WorkspaceQuery } from './shared'
 const contact = { name: 'Full name', email: 'Email', phone: 'Phone', location: 'Location', summary: 'Summary' }
 const preferences = {
   roles: 'Target roles', locations: 'Preferred locations', work_arrangement: 'Work arrangement',
-  availability: 'Availability', notes: 'Preferences notes',
+  availability: 'Availability', employment_type: 'Employment type', relocation: 'Willingness to relocate',
+  salary_expectations: 'Salary expectations (optional)', notes: 'Preferences notes',
 }
 const sections = [
   ['education', 'Education', 'education entry', {
@@ -27,6 +28,7 @@ const sections = [
   ['certifications', 'Certifications', 'certification', {
     name: 'Certification name', issuer: 'Issuer', date: 'Date', url: 'Credential URL',
   }, ['name']],
+  ['achievements', 'Achievements', 'achievement', { name: 'Achievement', description: 'Description' }, ['name']],
   ['links', 'Links', 'link', { label: 'Link label', url: 'Link URL' }, ['label', 'url']],
 ]
 
@@ -78,12 +80,38 @@ function Section({ title, singular, labels, required, entries, onChange }) {
   )
 }
 
-function makeDraft(profile) {
+export function makeDraft(profile) {
   const draft = { ...profile, preferences: profile?.preferences ?? {} }
   for (const [name] of sections) {
     draft[name] = (profile?.[name] ?? []).map((fields) => ({ key: crypto.randomUUID(), fields }))
   }
   return draft
+}
+
+export function serializeDraft(draft) {
+  const profile = { ...draft }
+  for (const [name] of sections) profile[name] = draft[name].map((entry) => entry.fields)
+  return profile
+}
+
+export function ProfileFields({ draft, setDraft }) {
+  return (
+    <>
+    <Card className="workspace-panel">
+      <h2>Personal details</h2>
+      <Fields labels={contact} current={draft} onChange={setDraft} />
+    </Card>
+    {sections.map(([name, title, singular, labels, required]) => (
+      <Section key={name} title={title} singular={singular} labels={labels} required={required}
+        entries={draft[name]} onChange={(entries) => setDraft({ ...draft, [name]: entries })} />
+    ))}
+    <Card className="workspace-panel">
+      <h2>Career preferences</h2>
+      <Fields labels={preferences} current={draft.preferences}
+        onChange={(value) => setDraft({ ...draft, preferences: value })} />
+    </Card>
+    </>
+  )
 }
 
 function ProfileEditor({ initial }) {
@@ -116,28 +144,14 @@ function ProfileEditor({ initial }) {
     event.preventDefault()
     setNotice('')
     remove.reset()
-    const profile = { ...draft }
-    for (const [name] of sections) profile[name] = draft[name].map((entry) => entry.fields)
-    save.mutate(profile)
+    save.mutate(serializeDraft(draft))
   }
 
   return (
     <form onSubmit={submit} className="workspace-stack">
       {!revision && <p className="workspace-hint">No profile saved. Add the details you want to keep.</p>}
       <fieldset disabled={busy} className="workspace-stack">
-        <Card className="workspace-panel">
-          <h2>Personal details</h2>
-          <Fields labels={contact} current={draft} onChange={setDraft} />
-        </Card>
-        {sections.map(([name, title, singular, labels, required]) => (
-          <Section key={name} title={title} singular={singular} labels={labels} required={required}
-            entries={draft[name]} onChange={(entries) => setDraft({ ...draft, [name]: entries })} />
-        ))}
-        <Card className="workspace-panel">
-          <h2>Career preferences</h2>
-          <Fields labels={preferences} current={draft.preferences}
-            onChange={(value) => setDraft({ ...draft, preferences: value })} />
-        </Card>
+        <ProfileFields draft={draft} setDraft={setDraft} />
         <div className="workspace-actions">
           <Button type="submit" className="workspace-primary"><Save size={16} /> {busy ? 'Working…' : 'Save profile'}</Button>
           {revision && <Button onClick={() => setConfirming(true)}><Trash2 size={16} /> Delete profile</Button>}
