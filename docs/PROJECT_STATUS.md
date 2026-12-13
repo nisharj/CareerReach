@@ -6,11 +6,11 @@ Phase 1 is merged in [PR #1](https://github.com/nisharj/CareerReach/pull/1). The
 
 The assistant adds AGY diagnostics and a guarded inference check, opted-in career context, persisted chat, authenticated streaming, cancellation and action history. Resume analysis offers per-document online consent and preserves the local fallback. A user can defer onboarding and open the dashboard without losing saved progress. Migration `0004` preserves earlier records.
 
-**Live acceptance pending.** AGY 1.5.30 was installed and authenticated. Usage reported zero remaining quota and the guarded synthetic run returned a quota failure. CareerReach keeps live candidate inference gated. Real inference, live NDJSON/structured replies, multi-turn context, process cancellation and native tool denial still require live verification after quota returns. [Issue #2](https://github.com/nisharj/CareerReach/issues/2)
+**Live acceptance remains partial.** AGY 1.5.30 was installed and authenticated. Usage reported zero remaining quota, but the isolated dashboard's guarded synthetic inference test returned a successful structured status on 2026-12-13. Because that conflicts with the usage result, do not treat live readiness as stable. The quota error message was verified with a deterministic mocked quota response; no live quota error occurred. The privacy regression test confirms profile and resume context is not passed to AGY after a failed guard. Native tool denial and live process-cancellation behavior remain unverified, so [issue #2](https://github.com/nisharj/CareerReach/issues/2) stays open.
 
-Windows local checks passed for locked setup, the Vite production build, `careerreach doctor`, and `ruff check backend desktop tests`. The backend suite reported 58 passed and one live AGY opt-in skip, with the existing Starlette TestClient deprecation warning. Vitest passed three tests, including split SSE frame parsing.
+Windows local checks passed for `ruff check backend desktop tests`, the Vite production build, and the backend suite (`80 passed, 1 live AGY opt-in skipped`) with the existing Starlette TestClient deprecation warning. Vitest passed three tests, including split SSE frame parsing.
 
-The unchanged Edge regression scenarios passed. A focused rerun of resume-first recovery, streamed chat/cancellation/restart, and consent-gated AI onboarding passed all three scenarios. [Phase 3 screenshots using a deterministic test provider](screenshots/phase3/)
+All eight Edge regression scenarios passed against isolated synthetic workspaces, including dashboard status, profile/resume workflows, onboarding, assistant cancellation/recovery and consent-gated resume analysis. [Phase 3 screenshots using a deterministic test provider](screenshots/phase3/)
 
 ## Resume-first onboarding follow-up
 
@@ -70,4 +70,8 @@ The regression suite covered the Phase 0 checks, foreign keys and WAL, migration
 - **CR-007** established the [approval-digest and idempotency proof of concept](../scripts/phase0_email_poc.py). Live sending remains disabled.
 - **CR-008** established packaging and browser feasibility in the [decision log](DECISIONS.md). Release packaging and the end-user installer belong to Phase 11.
 
-Phase 4 work has not started.
+## Phase 4 discovery foundation
+
+Started on `feat/phase-4-job-contact-discovery` with a safe public URL fetch primitive in `backend/discovery/fetch.py`. It rejects non-public DNS results and unsafe redirect targets, pins connections to validated addresses, and bounds redirect count and response size. Focused tests cover local/private/metadata targets, mixed DNS answers, redirect revalidation, TLS hostname preservation and response limits.
+
+Discovery routes, source adapters, caching and evidence/provenance handling are not implemented yet.
