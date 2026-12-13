@@ -1,6 +1,16 @@
 # Project status
 
-Phase 1 is merged in [PR #1](https://github.com/nisharj/CareerReach/pull/1). The initial Phase 2 candidate profile and resume workspace is merged in [PR #3](https://github.com/nisharj/CareerReach/pull/3). Resume-first onboarding is a Phase 2 follow-up.
+Phase 1 is merged in [PR #1](https://github.com/nisharj/CareerReach/pull/1). The Phase 2 workspace and resume-first onboarding are merged in [PR #3](https://github.com/nisharj/CareerReach/pull/3) and [PR #4](https://github.com/nisharj/CareerReach/pull/4).
+
+## Phase 3 assistant
+
+The assistant adds AGY diagnostics and a guarded inference check, opted-in career context, persisted chat, authenticated streaming, cancellation and action history. Resume analysis offers per-document online consent and preserves the local fallback. A user can defer onboarding and open the dashboard without losing saved progress. Migration `0004` preserves earlier records.
+
+**Live acceptance pending.** AGY 1.5.30 was installed and authenticated. Usage reported zero remaining quota and the guarded synthetic run returned a quota failure. CareerReach keeps live candidate inference gated. Real inference, live NDJSON/structured replies, multi-turn context, process cancellation and native tool denial still require live verification after quota returns. [Issue #2](https://github.com/nisharj/CareerReach/issues/2)
+
+Windows local checks passed for locked setup, the Vite production build, `careerreach doctor`, and `ruff check backend desktop tests`. The backend suite reported 58 passed and one live AGY opt-in skip, with the existing Starlette TestClient deprecation warning. Vitest passed three tests, including split SSE frame parsing.
+
+The unchanged Edge regression scenarios passed. A focused rerun of resume-first recovery, streamed chat/cancellation/restart, and consent-gated AI onboarding passed all three scenarios. [Phase 3 screenshots using a deterministic test provider](screenshots/phase3/)
 
 ## Resume-first onboarding follow-up
 
@@ -60,4 +70,4 @@ The regression suite covered the Phase 0 checks, foreign keys and WAL, migration
 - **CR-007** established the [approval-digest and idempotency proof of concept](../scripts/phase0_email_poc.py). Live sending remains disabled.
 - **CR-008** established packaging and browser feasibility in the [decision log](DECISIONS.md). Release packaging and the end-user installer belong to Phase 11.
 
-Phase 3 has not started. The opt-in live AGY quota follow-up remains open.
+Phase 4 work has not started.

@@ -43,4 +43,10 @@ User can stop all tasks, disable email account adapter, revoke credentials, clea
 
 ## Onboarding boundary
 
-Onboarding uses the established launcher grant, tab session and CSRF checks. Resume text and quoted evidence are handled as data and rendered as text. The application sends no resume content to AGY. Any future structured provider must obtain explicit consent that explains possible online processing, preserve the isolated Phase 0 tool-denial controls, and fall back on local parsing if the service is unavailable, quota-limited or produces invalid output. Launcher fragments are stripped before workspace calls and ordinary CLI output omits the grant.
+Onboarding uses the established launcher grant, tab session and CSRF checks. Resume text and quoted evidence are handled as data and rendered as text. Online analysis requires a separate decision for the selected document, explains possible online processing and falls back on local parsing if AGY is unavailable, quota-limited or produces invalid output. Launcher fragments are stripped before workspace calls and ordinary CLI output omits the grant.
+
+## Phase 3 execution controls
+
+Each inference runs in a temporary isolated working directory with the Phase 0 deny settings and wildcard hook, explicit argument arrays, closed stdin, bounded stream parsing and cancellation of the associated process tree. CareerReach checks the local hook and requires a finish marker from real execution before accepting a response. Candidate transmissions also require a previously successful guarded synthetic test in the current process. This is a CLI guard contract. The live acceptance gate includes verifying actual denial behavior for the installed version.
+
+Chat consent and per-turn context are explicit. Resume onboarding asks for separate consent for the selected document. Chat context reads are selected by the app. Model output cannot trigger filesystem, command, email, profile-write or network application actions. Browser streams require the established local session and never carry credentials in the URL. Operational errors and action history omit raw prompts and resume text. Conversations remain private workspace data. The current AGY CLI print contract uses a subprocess argument for the prompt, which may be visible to processes with access to local process arguments.

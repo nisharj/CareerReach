@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import pytest
-
 from phase0_email_poc import (
     ApprovalMismatchError,
     ApprovalRequiredError,

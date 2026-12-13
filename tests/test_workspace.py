@@ -243,7 +243,7 @@ def test_upgrade_from_phase_one_preserves_settings(settings):
     database.migrate()
     with database.transaction() as session:
         assert session.get(SystemSetting, "legacy").value_json == "true"
-    assert database.schema_revision() == "0003"
+    assert database.schema_revision() == "0004"
     with database.engine.begin() as connection:
         connection.exec_driver_sql("BEGIN IMMEDIATE")
         config.attributes["connection"] = connection

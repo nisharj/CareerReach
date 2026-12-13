@@ -11,9 +11,8 @@ import time
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
-
 import phase0_agy_poc as agy
+import pytest
 
 
 def test_redact_sensitive_masks_emails_and_tokens() -> None:

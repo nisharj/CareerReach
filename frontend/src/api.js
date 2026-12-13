@@ -31,6 +31,7 @@ async function request(path, options = {}, binary = false) {
     credentials: 'omit',
     headers: { Accept: binary ? 'application/octet-stream' : 'application/json', ...options.headers },
   })
+  if (response.ok && binary === 'stream') return response.body
   if (response.ok && binary) return response.blob()
   const payload = await response.json().catch(() => null)
   if (!response.ok || !payload?.data || payload.error) {
@@ -83,7 +84,22 @@ export const api = {
   profile: (signal) => privateRequest('/profile', { signal }),
   onboarding: (signal) => privateRequest('/onboarding', { signal }),
   startOnboarding: (resume_id) => privateRequest('/onboarding/start', json('POST', { resume_id })),
-  analyzeOnboarding: (revision) => privateRequest('/onboarding/analyze', json('POST', { revision })),
+  analyzeOnboarding: (revision, online_consent = false) => privateRequest('/onboarding/analyze', json('POST', { revision, online_consent })),
+  agyStatus: (signal, usage = false) => privateRequest('/agy/status?usage=' + usage, { signal }),
+  agySettings: (signal) => privateRequest('/agy/settings', { signal }),
+  saveAgy: (value) => privateRequest('/agy/settings', json('PUT', value)),
+  agyTest: () => privateRequest('/agy/test', { method: 'POST' }),
+  conversations: (search, signal) => privateRequest('/conversations?q=' + encodeURIComponent(search), { signal }),
+  conversation: (id, signal, before = '') => privateRequest('/conversations/' + id + (before ? '?before=' + encodeURIComponent(before) : ''), { signal }),
+  createConversation: () => privateRequest('/conversations', json('POST', {})),
+  renameConversation: (id, title) => privateRequest('/conversations/' + id, json('PATCH', { title })),
+  deleteConversation: (id) => privateRequest('/conversations/' + id, { method: 'DELETE' }),
+  sendAssistant: (id, value) => privateRequest('/conversations/' + id + '/messages', json('POST', value)),
+  aiHistory: (filters, signal) => privateRequest('/agent/history?' + new URLSearchParams(filters), { signal }),
+  aiTask: (id, signal) => privateRequest('/agent/tasks/' + id, { signal }),
+  aiStream: (id, signal) => privateRequest('/agent/tasks/' + id + '/stream', { signal }, 'stream'),
+  stopTask: (id) => privateRequest('/agent/tasks/' + id + '/cancel', { method: 'POST' }),
+  retryTask: (id) => privateRequest('/agent/tasks/' + id + '/retry', { method: 'POST' }),
   saveOnboarding: (revision, stage, profile) => privateRequest('/onboarding', json('PUT', { revision, stage, profile })),
   confirmOnboarding: (revision, profile) => privateRequest('/onboarding/confirm', json('POST', { revision, profile, confirmed: true })),
   saveProfile: (profile, revision) => privateRequest('/profile', json('PUT', { profile, revision })),

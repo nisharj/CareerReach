@@ -78,3 +78,9 @@ Other tested event names (`"user_input"`, `"message"`, `"user_message"`) were ig
 - **Playwright browser choice (CR-008):** `playwright 1.66.0` failed when launching default `bundled_chromium` because `%LOCALAPPDATA%\ms-playwright` had `chromium-1255` instead of `1259`, whereas `channel="msedge"` and `channel="chrome"` both succeeded cleanly. Windows builds should prefer `channel="msedge"` (preinstalled on Windows) with fallback to `channel="chrome"` or explicit user-triggered `playwright install chromium`.
 - **PyInstaller spike (CR-008):** Verified `--onedir` PyInstaller `6.22.3` bundling FastAPI + Uvicorn + static HTML (`29.5 MB`), launching on `127.0.0.1` ephemeral port and serving `/api/v1/health` + `/`.
 - **PoC and tests:** Implemented [`scripts/phase0_agy_poc.py`](../scripts/phase0_agy_poc.py) and [`tests/test_phase0_agy_poc.py`](../tests/test_phase0_agy_poc.py).
+
+## Phase 3 verification on Windows
+
+Installed version `1.5.30` reported the known flags, authenticated status, and the four Hydrogen model IDs. Both the opt-in Phase 0 live smoke and the Phase 3 fixed synthetic probe failed. The Phase 3 probe classified the failure as quota-related and the usage probe reported zero remaining. Successful live inference, live streaming, multi-turn context and native tool-denial verification remain open under [issue #2](https://github.com/nisharj/CareerReach/issues/2).
+
+The production assistant uses only guarded `stream-json` execution with a JSON schema and validates the terminal structured payload again. Plain responses render from the validated structured answer. Local history rebuilds context for each turn. The Phase 0 format and native conversation findings remain historical evidence.

@@ -173,3 +173,21 @@ h3 { font-weight: 650; }
 .onboarding-evidence, .workspace-missing { display: grid; gap: 8px; list-style: disc inside; margin: 10px 0; overflow-wrap: anywhere; }
 progress { display: block; width: 100%; margin-top: 6px; accent-color: var(--primary); }
 @media (max-width: 740px) { .onboarding-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.assistant-layout { display: grid; grid-template-columns: minmax(185px, 245px) minmax(0, 1fr); align-items: start; gap: 16px; }
+.assistant-status { margin-bottom: 14px; color: var(--muted); }
+.assistant-starters { display: flex; flex-wrap: wrap; gap: 8px; }
+.assistant-input { display: grid; gap: 5px; }
+.assistant-input input, .workspace-fields select { border: 1px solid var(--border); background: var(--background); border-radius: 7px; padding: 8px; min-width: 0; }
+.assistant-transcript { display: grid; gap: 16px; max-height: 60vh; overflow: auto; }
+.assistant-turn { display: grid; gap: 10px; overflow-wrap: anywhere; }
+.assistant-user, .assistant-reply { border: 1px solid var(--border); padding: 10px 14px; border-radius: 9px; }
+.assistant-user { background: var(--accent); }
+.assistant-reply, .assistant-markdown { display: grid; gap: 6px; }
+.assistant-markdown p, .assistant-user p { white-space: pre-wrap; }
+.assistant-markdown pre { overflow: auto; padding: 10px; background: var(--subtle); border-radius: 6px; }
+.agent-status { display: grid; grid-template-columns: minmax(90px, max-content) 1fr; gap: 5px 12px; overflow-wrap: anywhere; }
+.agent-status dt { font-weight: 650; }
+.agent-action { padding: 10px; border: 1px solid var(--border); border-radius: 7px; }
+.agent-action summary { cursor: pointer; margin-bottom: 4px; }
+@media (max-width: 760px) { .assistant-layout { grid-template-columns: 1fr; } }

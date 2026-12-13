@@ -12,6 +12,9 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
+from backend.agent.api import router_for
+from backend.agent.client import AgentError, AgyClient
+from backend.agent.service import Assistant, ResumeProvider
 from backend.config import Settings, load_settings
 from backend.database import Database
 from backend.local_http import LocalHTTPMiddleware, LocalSession, data, error
@@ -23,13 +26,15 @@ logger = logging.getLogger("careerreach.app")
 
 
 def create_app(
-    settings: Settings | None = None, *, port: int | None = None, instance_secret: str | None = None
+    settings: Settings | None = None, *, port: int | None = None, instance_secret: str | None = None,
+    agent_client=None,
 ) -> FastAPI:
     settings = settings or load_settings()
     port = port or settings.port
     instance_secret = instance_secret or secrets.token_hex(32)
     session = LocalSession(HOST, port, browser_grant(instance_secret))
     database = Database(settings.database_path)
+    assistant = Assistant(database, agent_client or AgyClient(settings.agy_path))
     frontend: Path = settings.frontend_dir.resolve()
     version = app_version()
 
@@ -37,6 +42,7 @@ def create_app(
     async def lifespan(_app):
         try:
             database.migrate()
+            assistant.recover()
             logger.info(json.dumps({"event": "startup", "port": port}))
             yield
         except Exception:
@@ -45,11 +51,17 @@ def create_app(
                 "CareerReach lifecycle failed. Check the data directory and database."
             ) from None
         finally:
+            assistant.close()
             database.engine.dispose()
             logger.info(json.dumps({"event": "shutdown"}))
 
     app = FastAPI(version=version, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(LocalHTTPMiddleware, session=session)
+
+    @app.exception_handler(AgentError)
+    async def assistant_error(request: Request, exc: AgentError):
+        status = 403 if exc.code in {"consent", "permission"} else 409
+        return error(request, status, exc.code, str(exc))
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
@@ -97,7 +109,8 @@ def create_app(
         return data(request, {"version": version, "port": port, "database": "SQLite", "email_sending": False})
 
     api.include_router(workspace_router(database))
-    api.include_router(onboarding_router(database))
+    api.include_router(onboarding_router(database, ResumeProvider(assistant)))
+    api.include_router(router_for(assistant))
     app.include_router(api)
 
     if (frontend / "assets").is_dir():
