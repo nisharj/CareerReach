@@ -62,3 +62,7 @@ Small vertical slices, ideally one independently reviewable feature per PR. Prio
 ## Phase 2 onboarding enhancement
 
 Extend CR-009 through CR-011 with resume-first onboarding, progress recovery, revision-bound resume comparison and an evidence-based workspace summary. Validate a migration from `0002`, manual completion, and the consent/fallback contract with fakes. Live AGY integration and orchestration remain deferred.
+
+## Phase 3 delivery
+
+CR-006 adds persistent assistant turns and task state, a guarded adapter, authenticated SSE, application-controlled reads and consent-gated structured extraction. Phase 3 acceptance is split between deterministic Windows/Edge verification and the separate live inference and tool-safety gate tracked in [issue #2](https://github.com/nisharj/CareerReach/issues/2).

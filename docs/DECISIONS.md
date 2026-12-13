@@ -23,3 +23,7 @@
 ## Phase 2 enhancement
 
 Use a persisted review draft before the first profile write. Store evidence with extracted fields and bind later updates to the compared profile revision. Ship deterministic local extraction with an opt-in validated provider interface and keep live AGY unconfigured in this phase.
+
+## Phase 3
+
+Use a new process for each guarded inference and rebuild explicitly scoped context from local history. Keep the assistant runtime on structured NDJSON so every completed answer is schema-validated. Keep native tool access disabled. Store paired user and assistant text on task records rather than duplicate private data in an event table. Let the browser reconnect using complete visible state snapshots. Treat the guarded live probe as a per-process capability check.

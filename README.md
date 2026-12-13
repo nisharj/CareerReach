@@ -83,3 +83,9 @@ Track work using the [roadmap and dependency gates](docs/IMPLEMENTATION_PLAN.md)
 ## First launch
 
 CareerReach opens onboarding until a profile is saved. Upload a resume or continue manually, review the local extraction, answer the remaining questions you want to answer, and confirm the profile. Use **Save progress** to resume from a saved draft after closing the application. The initial resume becomes the default on confirmation. Later uploads offer reviewed updates from **Resumes**. Extraction works locally on supported text patterns. Scanned resumes and formats it does not recognize can be completed manually.
+
+## AI assistant
+
+Open **Settings**, review AGY status and run **Run guarded inference test**. The test sends a fixed synthetic prompt. A successful test unlocks inference for the current server process and executable fingerprint. Enable online processing and save settings, then open **AI Assistant**. Choose which candidate context to include for each turn. **Activity** shows actual task outcomes.
+
+Resume onboarding offers local extraction or a separate online consent action for the selected resume. Failed AI extraction falls back locally. See [project status](docs/PROJECT_STATUS.md) for the current live acceptance gate.

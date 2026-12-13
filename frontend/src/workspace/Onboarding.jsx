@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Check, FileText } from 'lucide-react'
 import { Link } from 'react-router'
@@ -33,18 +33,17 @@ export function Onboarding({ state }) {
   const [saved, setSaved] = useState('')
   const [questions, setQuestions] = useState(state.questions)
   const [approved, setApproved] = useState(false)
-  const analysisStarted = useRef(null)
   const resumes = useQuery({
     queryKey: ['resumes'], queryFn: ({ signal }) => api.resumes(signal), enabled: state.stage === 1, retry: false,
   })
   const mutation = useMutation({
-    mutationFn: async ({ action, stage, resumeId }) => {
+    mutationFn: async ({ action, stage, resumeId, online }) => {
       if (action === 'upload') {
         const resume = await api.upload(file)
         return api.startOnboarding(resume.id)
       }
       if (action === 'start') return api.startOnboarding(resumeId)
-      if (action === 'analyze') return api.analyzeOnboarding(state.revision)
+      if (action === 'analyze') return api.analyzeOnboarding(state.revision, online)
       if (action === 'confirm') return api.confirmOnboarding(state.revision, serializeDraft(draft))
       return api.saveOnboarding(state.revision, stage, serializeDraft(draft))
     },
@@ -69,13 +68,6 @@ export function Onboarding({ state }) {
     setSaved('')
     mutation.mutate({ action, ...more })
   }
-  const analyze = mutation.mutate
-  useEffect(() => {
-    if (state.stage === 2 && state.extraction_status === 'pending' && analysisStarted.current !== state.revision) {
-      analysisStarted.current = state.revision
-      analyze({ action: 'analyze' })
-    }
-  }, [state.stage, state.extraction_status, state.revision, analyze])
   const busy = mutation.isPending
   const target = state.stage
   const updateQuestion = (field, value) => {
@@ -124,10 +116,21 @@ export function Onboarding({ state }) {
                 <p>{state.extraction_status === 'manual' ? 'You can complete the profile yourself.'
                   : 'Local analysis looks for profile details in the resume text. Your resume stays on this device.'}</p>
                 {state.extraction_status === 'pending'
-                  ? (mutation.isError
-                    ? <div><Button className="workspace-primary" onClick={() => act('analyze')}>Retry local analysis</Button></div>
-                    : <p role="status">Analyzing your resume…</p>)
+                  ? <div className="workspace-stack">
+                    <p>AI analysis sends resume text to AGY, which may process it online. Local analysis stays on this device.</p>
+                    <div className="workspace-actions">
+                      <Button className="workspace-primary" onClick={() => act('analyze', { online: false })}>Analyze locally</Button>
+                      <Button onClick={() => act('analyze', { online: true })}>Allow AGY to analyze this resume</Button>
+                    </div>
+                    {busy && <p role="status">Analyzing your resume…</p>}
+                  </div>
                   : <><p role="status">{state.facts.length ? 'Profile details are ready to review.' : 'There are no extracted details to apply.'}</p>
+                    {state.extraction_status.startsWith('fallback_') && <p role="status">
+                      {state.extraction_status === 'fallback_quota' ? 'AGY reached its quota.' :
+                        state.extraction_status === 'fallback_invalid' ? 'AGY returned invalid profile data.' :
+                          'AGY was unavailable or the task was cancelled.'} Local extraction was used.
+                    </p>}
+                    {state.extraction_status === 'no_text' && <p>This resume has no selectable text. Continue with manual entry.</p>}
                     <div><Button className="workspace-primary" onClick={() => act('save', { stage: 3 })}>Continue to questions</Button></div></>}
               </>
             )}
@@ -174,6 +177,7 @@ export function Onboarding({ state }) {
           )}
         </fieldset>
         <ActionMessage error={mutation.error} notice={saved} />
+        {!busy && <div><Link to="/?later=1" className="ui-button">Finish setup later</Link></div>}
         {mutation.error?.status === 409 && <div><Button onClick={() => window.location.reload()}>Reload saved progress</Button></div>}
       </form>
     </>

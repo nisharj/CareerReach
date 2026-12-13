@@ -89,3 +89,7 @@ See [ROADMAP](IMPLEMENTATION_PLAN.md) for gates; do not assume completion.
 ## Phase 2 resume-first onboarding
 
 New users start with an upload or manual entry, local analysis, missing-information questions, and an editable review. Saving progress retains the draft. Confirmation creates the profile and selects the initial resume as default. Returning users with an existing profile see the dashboard directly. Later uploads propose new, changed or conflicting facts for explicit approval. Missing experience and salary expectations are optional.
+
+## Phase 3 implementation scope
+
+The assistant supports career guidance, profile and resume analysis, role suggestions and professional writing with user-selected context. App-managed reads are limited to permitted candidate and resume fields. Online assistant processing is opt-in. Resume onboarding requests separate consent before sending the selected document text and always offers local extraction. External discovery and sending remain outside Phase 3.

@@ -212,6 +212,7 @@ test('resume-first wizard restores progress and confirms the initial default', a
   })
   await page.getByRole('button', { name: 'Upload and continue' }).click()
   await expect(page.getByRole('heading', { name: 'Analyze resume' })).toBeVisible()
+  await page.getByRole('button', { name: 'Analyze locally' }).click()
   await expect(page.getByText('Profile details are ready to review.')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Analyze resume' })).toBeVisible()
@@ -223,6 +224,8 @@ test('resume-first wizard restores progress and confirms the initial default', a
   await screenshot('03-questions.png')
   await page.getByRole('button', { name: 'Save progress' }).click()
   await expect(page.getByText('Progress saved.')).toBeVisible()
+  await page.getByRole('link', { name: 'Finish setup later' }).click()
+  await page.getByRole('link', { name: 'Resume profile setup' }).click()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Complete missing information' })).toBeVisible()
   await page.getByRole('button', { name: 'Continue to review' }).click()
@@ -250,4 +253,137 @@ test('manual onboarding is skippable and enters the dashboard', async ({ page, d
   await page.getByLabel('I have reviewed this profile and want to save it.').check()
   await page.getByRole('button', { name: 'Confirm profile' }).click()
   await expect(page.getByText('No default resume selected.')).toBeVisible()
+})
+
+async function fakeAssistant({}, use) {
+  const directory = await mkdtemp(join(tmpdir(), 'careerreach-agent-edge-'))
+  let child
+  let stopped
+  async function stop() {
+    if (!child) return
+    child.kill()
+    await stopped
+    child = undefined
+  }
+  async function launch() {
+    await stop()
+    const python = join(root, '.venv', 'Scripts', 'python.exe')
+    child = spawn(python, ['tests/phase3_browser_server.py'], {
+      cwd: root,
+      env: {
+        ...process.env,
+        CAREERREACH_STATE_DIR: join(directory, 'state'),
+        CAREERREACH_WORKSPACE_DIR: join(directory, 'workspace'),
+        CAREERREACH_FRONTEND_DIR: join(root, 'frontend', 'dist'),
+      },
+      windowsHide: true,
+    })
+    stopped = new Promise((resolve) => child.once('close', resolve))
+    const url = await new Promise((resolve, reject) => {
+      let output = ''
+      let failure = ''
+      const timer = setTimeout(() => reject(new Error('Agent fixture did not start.')), 15000)
+      child.stderr.on('data', (chunk) => { failure += chunk })
+      child.once('error', (error) => { clearTimeout(timer); reject(error) })
+      child.once('close', (code) => { clearTimeout(timer); reject(new Error('Fixture exited ' + code + ' ' + failure)) })
+      child.stdout.on('data', (chunk) => {
+        output += chunk
+        const match = output.match(/ACCESS (http:\/\/127\.0\.0\.1:\d+\/#launch=[a-f0-9]{64})/)
+        if (match) { clearTimeout(timer); resolve(match[1]) }
+      })
+    })
+    const health = new URL('/api/v1/health', url)
+    await expect.poll(async () => fetch(health).then((response) => response.status).catch(() => 0)).toBe(200)
+    return url
+  }
+  try {
+    await use(launch)
+  } finally {
+    await stop()
+    await rm(directory, { recursive: true, force: true, maxRetries: 5 })
+  }
+}
+
+const agentTest = base.extend({ launch: fakeAssistant })
+
+async function phase3Screenshot(page, name) {
+  const directory = process.env.CAREERREACH_PHASE3_SCREENSHOTS
+  if (!directory) return
+  await page.locator('main').evaluate((main) => {
+    if (main.querySelector('#test-provider-caption')) return
+    const caption = document.createElement('p')
+    caption.id = 'test-provider-caption'
+    caption.className = 'workspace-hint'
+    caption.textContent = 'Deterministic test provider · synthetic data'
+    main.prepend(caption)
+  })
+  await page.screenshot({ path: join(directory, name) })
+}
+
+agentTest('assistant streams, stops and restores a conversation after restart', async ({ page, launch }) => {
+  agentTest.setTimeout(70000)
+  let url = await launch()
+  await page.goto(url)
+  await page.getByRole('link', { name: 'Settings', exact: true }).click()
+  await expect(page.getByText('Ready for inference')).toBeVisible()
+  await page.getByRole('checkbox', { name: /allow AGY to process/ }).check()
+  await page.getByRole('button', { name: 'Save AGY settings' }).click()
+  await expect(page.getByText('Settings saved.')).toBeVisible()
+  await phase3Screenshot(page, 'settings.png')
+  await page.getByRole('link', { name: 'AI Assistant', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Start a conversation' })).toBeVisible()
+  await phase3Screenshot(page, 'assistant-empty.png')
+  await page.getByRole('button', { name: 'Create a conversation' }).click()
+  await page.getByRole('button', { name: 'Rename conversation' }).click()
+  await page.getByLabel('Conversation title').fill('Career planning fixture')
+  await page.getByRole('button', { name: 'Save title' }).click()
+  await expect(page.getByRole('heading', { name: 'Career planning fixture' })).toBeVisible()
+  const message = page.getByLabel('Message', { exact: true })
+  const submit = page.getByRole('button', { name: 'Send message' })
+  await page.getByRole('combobox', { name: 'Model', exact: true }).selectOption('fake-alternate')
+  await message.fill('How should I introduce myself?')
+  await submit.click()
+  await expect(page.getByText('Here is a plan.', { exact: true })).toBeVisible()
+  await phase3Screenshot(page, 'assistant-conversation.png')
+  await message.fill('pause-fixture')
+  await submit.click()
+  await expect(page.getByText('Working on your request', { exact: true })).toBeVisible()
+  await phase3Screenshot(page, 'assistant-stream.png')
+  await page.getByRole('button', { name: 'Stop generation' }).click()
+  await expect(page.getByText('The task was cancelled.')).toBeVisible()
+  await message.fill('quota-fixture')
+  await submit.click()
+  await expect(page.getByText(/AGY reported a quota limit/)).toBeVisible()
+  await phase3Screenshot(page, 'assistant-quota.png')
+  const conversation = new URL(page.url()).searchParams.get('conversation')
+  url = await launch()
+  await page.goto(url)
+  await page.getByRole('link', { name: 'AI Assistant', exact: true }).click()
+  await page.getByRole('button', { name: 'Career planning fixture', exact: true }).click()
+  await expect(page.getByText('Here is a plan.', { exact: true })).toBeVisible()
+  await expect(page).toHaveURL(new RegExp(conversation))
+  await phase3Screenshot(page, 'conversation-history.png')
+  await page.getByRole('link', { name: 'Activity', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'AI Action History' })).toBeVisible()
+  await expect(page.getByText(/careers · cancelled/)).toBeVisible()
+  await phase3Screenshot(page, 'action-history.png')
+})
+
+agentTest('resume analysis asks for consent and uses sourced structured output', async ({ page, launch }) => {
+  agentTest.setTimeout(45000)
+  await page.goto(await launch())
+  await page.getByLabel('Onboarding resume').setInputFiles({
+    name: 'candidate.pdf', mimeType: 'application/pdf', buffer: fixturePdf('Name: Sample Candidate'),
+  })
+  await page.getByRole('button', { name: 'Upload and continue' }).click()
+  await expect(page.getByText(/AI analysis sends resume text/)).toBeVisible()
+  await phase3Screenshot(page, 'ai-onboarding.png')
+  await page.getByRole('button', { name: 'Allow AGY to analyze this resume' }).click()
+  await expect(page.getByText('Profile details are ready to review.')).toBeVisible()
+  await page.getByRole('button', { name: 'Continue to questions' }).click()
+  await page.getByRole('button', { name: 'Continue to review' }).click()
+  await expect(page.getByLabel('Full name')).toHaveValue('Sample Candidate')
+  await page.getByLabel('I have reviewed this profile and want to save it.').check()
+  await page.getByRole('button', { name: 'Confirm profile' }).click()
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
 })

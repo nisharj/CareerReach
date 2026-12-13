@@ -14,6 +14,9 @@ import { usePreferences } from './preferences'
 import { ProfilePage } from './workspace/ProfilePage'
 import { ResumesPage } from './workspace/ResumesPage'
 import { Onboarding, WorkspaceSummary } from './workspace/Onboarding'
+import { AssistantPage } from './workspace/AssistantPage'
+import { AgySettings } from './workspace/AgySettings'
+import { AiHistory, AiOverview } from './workspace/AiHistory'
 import { PageHeading } from './workspace/shared'
 
 const poll = { retry: false, refetchInterval: 15000 }
@@ -86,16 +89,21 @@ function ServiceCard({ icon: Icon, title, description, value }) {
 }
 
 function Overview({ health, ready }) {
+  const location = useLocation()
   const onboarding = useQuery({
     queryKey: ['onboarding'], queryFn: ({ signal }) => api.onboarding(signal), retry: false,
   })
   if (onboarding.isPending) return <p role="status">Loading your workspace…</p>
-  if (onboarding.isSuccess && !onboarding.data.completed) return <Onboarding state={onboarding.data} />
+  const incomplete = onboarding.isSuccess && !onboarding.data.completed
+  if (incomplete && !new URLSearchParams(location.search).has('later')) {
+    return <Onboarding state={onboarding.data} />
+  }
   const isFetching = health.isFetching || ready.isFetching
   return (
     <>
       <PageHeading title="Overview" description="Check your local services and find your way around CareerReach." />
       <div className="workspace-section"><WorkspaceSummary state={onboarding.data} /></div>
+      {incomplete && <Link to="/" className="ui-button">Resume profile setup</Link>}
       <section aria-labelledby="service-heading">
         <div className="section-heading">
           <h2 id="service-heading">System status</h2>
@@ -116,6 +124,7 @@ function Overview({ health, ready }) {
           </p>
         )}
       </section>
+      <div className="workspace-section"><AiOverview /></div>
 
       <section className="workspace-section" aria-labelledby="workspace-heading">
         <div className="section-heading"><h2 id="workspace-heading">Career workspace</h2></div>
@@ -147,6 +156,7 @@ function SettingsPage() {
           </select>
         </div>
       </Card>
+      <AgySettings />
       <Card className="settings-card">
         <h2>System information</h2>
         {system.isPending && <p role="status">Loading system information…</p>}
@@ -230,7 +240,9 @@ export function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/resumes" element={<ResumesPage />} />
-            {modules.filter(({ path }) => !['/', '/settings', '/profile', '/resumes'].includes(path)).map(({ path, label, icon }) => (
+            <Route path="/assistant" element={<AssistantPage />} />
+            <Route path="/activity" element={<AiHistory />} />
+            {modules.filter(({ path }) => !['/', '/settings', '/profile', '/resumes', '/assistant', '/activity'].includes(path)).map(({ path, label, icon }) => (
               <Route key={path} path={path} element={<ModulePlaceholder name={label} icon={icon} />} />
             ))}
             <Route path="*" element={

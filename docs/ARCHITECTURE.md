@@ -95,3 +95,9 @@ Compile Vite SPA to static assets; serve through FastAPI. Package Python runtime
 On the dashboard the frontend reads the protected onboarding snapshot. The server keeps a revisioned draft, source facts and classifications in SQLite. Confirmation saves the profile and selects the default resume in one transaction. Resume review compares against the saved profile and returns the revision used for that comparison.
 
 The local extractor consumes text from the existing PDF/DOCX parser. The structured extractor interface requires explicit consent and checks schema and source evidence before use. Phase 2 configures only the deterministic extractor. A guarded remote provider can implement the interface in a later phase.
+
+## Phase 3 assistant
+
+The FastAPI router delegates to a bounded task manager and injectable AGY adapter. Each task uses a new guarded subprocess. SQLite is the conversation system of record. The app rebuilds at most four prior turns when history is selected. It does not resume remote AGY conversation IDs, so revoking context or history has meaning on the next turn.
+
+The app selects and validates read-only context before inference. Native AGY tools are denied and the model cannot drive application actions from its reply. Task state and sanitized action names live in SQLite. Authenticated SSE sends visible text snapshots and terminal outcomes, enabling reconnect without duplicated text. Restart marks active work interrupted and does not replay it.

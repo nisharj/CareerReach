@@ -30,6 +30,7 @@ class Confirm(WorkspaceInput):
 
 class Analyze(WorkspaceInput):
     revision: Revision
+    online_consent: bool = False
 
 
 def present(row, profile, default):
@@ -59,7 +60,7 @@ def conflict(request):
     return error(request, 409, "onboarding_changed", "Onboarding changed. Reload before continuing.")
 
 
-def onboarding_router(database: Database) -> APIRouter:
+def onboarding_router(database: Database, provider=None) -> APIRouter:
     router = APIRouter(prefix="/onboarding")
 
     @router.get("")
@@ -89,12 +90,19 @@ def onboarding_router(database: Database) -> APIRouter:
 
     @router.post("/analyze")
     def analyze(request: Request, payload: Analyze):
-        with database.transaction(write=True) as session:
+        with database.transaction() as session:
             row = session.get(Onboarding, 1)
             if get_profile(session) or not row or row.revision != payload.revision or row.status != "pending":
                 return conflict(request)
             document = session.get(Resume, row.resume_id) if row.resume_id else None
-            extracted = extract(document.extracted_text) if document else None
+            resume_id = row.resume_id
+            text = document.extracted_text if document else ""
+        extracted = extract(text, provider=provider, consent=payload.online_consent) if text.strip() else None
+        with database.transaction(write=True) as session:
+            row = session.get(Onboarding, 1)
+            if (get_profile(session) or not row or row.revision != payload.revision
+                    or row.status != "pending" or row.resume_id != resume_id):
+                return conflict(request)
             row.facts = extracted.facts if extracted else []
             # Hold back ambiguous single-valued facts until the user chooses a value.
             statuses = classify({}, row.facts)
@@ -103,7 +111,7 @@ def onboarding_router(database: Database) -> APIRouter:
                 if fact["field"] in IDENTITIES or statuses.get(fact["field"]) != "ambiguous"
             ]
             row.draft = apply_facts(Profile(), safe).model_dump(mode="json")
-            row.status = extracted.status if extracted else "manual"
+            row.status = extracted.status if extracted else "no_text" if resume_id else "manual"
             row.fields = classify(row.draft, row.facts)
             row.revision = uuid4().hex
             return data(request, present(row, None, None))

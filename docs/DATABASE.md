@@ -60,3 +60,7 @@ User controls delete/export. Set configurable retention for message bodies, AI c
 ## Revision 0003
 
 `candidate_onboarding` stores the singleton stage, optional source resume ID, extraction status, draft profile JSON, source facts, field states and optimistic revision. A deleted source resume clears the foreign key. Confirmation removes the duplicate draft payload and retains the source facts and confirmed field states. Deleting the profile also clears this record. Downgrading to `0002` removes onboarding progress and provenance while preserving profile, resume and system data.
+
+## Revision 0004
+
+`conversations` stores titles and timestamps. `agent_tasks` stores the equivalent of paired chat messages alongside execution state, model, timestamps, consent-selected context categories and sanitized read actions. A foreign key cascades when a conversation is deleted. Diagnostic and extraction tasks contain no prompt text in the task table. Settings store career assistant consent and preferences. Downgrade removes Phase 3 tables while preserving earlier workspace data.

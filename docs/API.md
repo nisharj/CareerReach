@@ -86,3 +86,10 @@ Workspace reads require a local session. Writes also require the exact Origin an
 - `POST /api/v1/onboarding/analyze` accepts `{revision}` and runs local extraction for the selected document. `PUT /api/v1/onboarding` accepts `{revision, stage, profile}` and persists a validated draft.
 - `POST /api/v1/onboarding/confirm` requires `{revision, profile, confirmed: true}` and the review stage. Revision mismatches return 409.
 - Resume detail reports each proposed update with its source text, status and comparison revision. Approval uses that revision and rejects multiple proposed values for the same scalar.
+
+## Phase 3 assistant endpoints
+
+- `GET /api/v1/agy/status?usage=true` probes the installed version, account status, supported model IDs and allowlisted quota fields. `GET/PUT /api/v1/agy/settings` reads or saves online consent, model, timeout, context defaults and concurrency. `POST /api/v1/agy/test` queues the synthetic guarded inference check.
+- `GET/POST /api/v1/conversations` lists or creates conversations. `GET/PATCH/DELETE /api/v1/conversations/{id}` reads, renames or deletes one. `GET/POST /api/v1/conversations/{id}/messages` reads turns or queues a user turn with a category, model and context flags. Active conversations cannot be deleted.
+- `GET /api/v1/agent/history` supports status, category, date and search. `GET /api/v1/agent/tasks/{id}/stream` uses authenticated SSE with current snapshots on connect. `POST /api/v1/agent/tasks/{id}/cancel` or `/retry` uses the same Origin/session/CSRF controls as other writes.
+- `POST /api/v1/onboarding/analyze` accepts optional `online_consent: true`. Local analysis is the default. A failed or cancelled AI attempt leaves the document and existing profile intact and returns a local draft.
