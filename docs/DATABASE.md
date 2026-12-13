@@ -64,3 +64,7 @@ User controls delete/export. Set configurable retention for message bodies, AI c
 ## Revision 0004
 
 `conversations` stores titles and timestamps. `agent_tasks` stores the equivalent of paired chat messages alongside execution state, model, timestamps, consent-selected context categories and sanitized read actions. A foreign key cascades when a conversation is deleted. Diagnostic and extraction tasks contain no prompt text in the task table. Settings store career assistant consent and preferences. Downgrade removes Phase 3 tables while preserving earlier workspace data.
+
+## Revision 0005
+
+`discovery_records` stores typed company, job, contact and opportunity facts, user overrides and saved status. `discovery_keys` holds unique aliases. `research_sources` holds company links and bounded normalized cache snapshots. `research_evidence` holds field-level claims and source fingerprints. `discovery_tasks` stores progress, result IDs and sanitized failures. Downgrade removes Phase 4 records and preserves previous workspace tables.

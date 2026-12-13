@@ -36,13 +36,8 @@ Uploads return 201, invalid inputs return 422, oversized uploads return 413, and
 | Method | Path | Behavior |
 | --- | --- | --- |
 | GET | `/api/v1/agy/status` | Executable/version/auth test status without secret output |
-| POST | `/api/v1/jobs/discover` | Create async discovery task |
 | POST | `/api/v1/jobs/analyze` | URL or pasted JD: create analysis task |
 | POST | `/api/v1/jobs/{id}/match` | Compare against profile/resumes |
-| GET | `/api/v1/jobs` | Filtered list, provenance and freshness |
-| POST | `/api/v1/companies/discover` | Company/startup discovery |
-| POST | `/api/v1/contacts/discover` | Public contact research |
-| GET | `/api/v1/contacts` | Contact list with verification status |
 | POST | `/api/v1/campaigns` | Campaign draft with recipient list |
 | POST | `/api/v1/drafts/generate` | Generate personalized draft task |
 | POST | `/api/v1/drafts/{id}/validate` | Quality/duplicate/attachment validation |
@@ -93,3 +88,11 @@ Workspace reads require a local session. Writes also require the exact Origin an
 - `GET/POST /api/v1/conversations` lists or creates conversations. `GET/PATCH/DELETE /api/v1/conversations/{id}` reads, renames or deletes one. `GET/POST /api/v1/conversations/{id}/messages` reads turns or queues a user turn with a category, model and context flags. Active conversations cannot be deleted.
 - `GET /api/v1/agent/history` supports status, category, date and search. `GET /api/v1/agent/tasks/{id}/stream` uses authenticated SSE with current snapshots on connect. `POST /api/v1/agent/tasks/{id}/cancel` or `/retry` uses the same Origin/session/CSRF controls as other writes.
 - `POST /api/v1/onboarding/analyze` accepts optional `online_consent: true`. Local analysis is the default. A failed or cancelled AI attempt leaves the document and existing profile intact and returns a local draft.
+
+## Phase 4 discovery
+
+- `GET/POST /api/v1/discovery/sources` lists adapter capabilities and registers a company-linked board, public page or feed.
+- `POST /api/v1/discovery/search` starts a task with structured filters and one to ten source IDs. `GET /api/v1/discovery/tasks` lists recent tasks. A task exposes status, authenticated `/stream`, `/results`, and `POST /cancel`.
+- `GET /api/v1/jobs`, `/companies`, `/startups`, `/contacts`, and `/opportunities` list the local directory with filters, pagination and sorting. Jobs, companies, contacts and opportunities expose details and PATCH. Manual company and contact creation use POST on the collections. Contacts support DELETE. `POST /jobs/{id}/refresh` and `POST /companies/{id}/research` schedule registered-source requests.
+- `GET /api/v1/research/evidence/{id}` returns a single attributable source claim. `GET /api/v1/discovery/summary` returns current workspace counts and recent research.
+- `POST /api/v1/discovery/plan` uses the guarded assistant consent and task checks. `GET /api/v1/discovery/plan/{id}` returns validated suggested filters. Normal search still requires an explicit request with registered source IDs.

@@ -84,3 +84,7 @@ Other tested event names (`"user_input"`, `"message"`, `"user_message"`) were ig
 Installed version `1.5.30` reported the known flags, authenticated status, and the four Hydrogen model IDs. Both the opt-in Phase 0 live smoke and the Phase 3 fixed synthetic probe failed. The Phase 3 probe classified the failure as quota-related and the usage probe reported zero remaining. Successful live inference, live streaming, multi-turn context and native tool-denial verification remain open under [issue #2](https://github.com/nisharj/CareerReach/issues/2).
 
 The production assistant uses only guarded `stream-json` execution with a JSON schema and validates the terminal structured payload again. Plain responses render from the validated structured answer. Local history rebuilds context for each turn. The Phase 0 format and native conversation findings remain historical evidence.
+
+## Phase 4 guard regression
+
+A guarded synthetic check clears an earlier process approval before probing the CLI. A failed check keeps normal candidate inference gated. Live acceptance remains tracked in [issue #2](https://github.com/nisharj/CareerReach/issues/2).

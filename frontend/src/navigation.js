@@ -7,9 +7,11 @@ export const navigation = [
   { title: 'Workspace', items: [
     { path: '/', label: 'Overview', icon: LayoutGrid },
     { path: '/assistant', label: 'AI Assistant', icon: Sparkles },
-    { path: '/discover', label: 'Discover', icon: Compass },
+    { path: '/discover', label: 'Jobs', icon: Compass },
+    { path: '/startups', label: 'Startups', icon: Building2 },
     { path: '/companies', label: 'Companies', icon: Building2 },
-    { path: '/contacts', label: 'Contacts', icon: Contact },
+    { path: '/contacts', label: 'Hiring Contacts', icon: Contact },
+    { path: '/opportunities', label: 'Hidden Opportunities', icon: Compass },
     { path: '/outreach', label: 'Outreach', icon: Send },
     { path: '/inbox', label: 'Inbox', icon: Inbox },
     { path: '/applications', label: 'Applications', icon: BriefcaseBusiness },

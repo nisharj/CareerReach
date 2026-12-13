@@ -11,7 +11,7 @@ const execute = promisify(execFile)
 
 async function localDashboard({}, use) {
   const directory = await mkdtemp(join(tmpdir(), 'careerreach-browser-'))
-  const python = join(root, '.venv', 'Scripts', 'python.exe')
+  const python = process.env.CAREERREACH_TEST_PYTHON ?? join(root, '.venv', 'Scripts', 'python.exe')
   const options = {
     cwd: root,
     env: {
@@ -265,9 +265,9 @@ async function fakeAssistant({}, use) {
     await stopped
     child = undefined
   }
-  async function launch() {
+  async function launch(research = false) {
     await stop()
-    const python = join(root, '.venv', 'Scripts', 'python.exe')
+    const python = process.env.CAREERREACH_TEST_PYTHON ?? join(root, '.venv', 'Scripts', 'python.exe')
     child = spawn(python, ['tests/phase3_browser_server.py'], {
       cwd: root,
       env: {
@@ -275,6 +275,7 @@ async function fakeAssistant({}, use) {
         CAREERREACH_STATE_DIR: join(directory, 'state'),
         CAREERREACH_WORKSPACE_DIR: join(directory, 'workspace'),
         CAREERREACH_FRONTEND_DIR: join(root, 'frontend', 'dist'),
+        CAREERREACH_E2E_RESEARCH: research ? '1' : '',
       },
       windowsHide: true,
     })
@@ -282,7 +283,7 @@ async function fakeAssistant({}, use) {
     const url = await new Promise((resolve, reject) => {
       let output = ''
       let failure = ''
-      const timer = setTimeout(() => reject(new Error('Agent fixture did not start.')), 15000)
+      const timer = setTimeout(() => reject(new Error('Agent fixture did not start. ' + failure)), 35000)
       child.stderr.on('data', (chunk) => { failure += chunk })
       child.once('error', (error) => { clearTimeout(timer); reject(error) })
       child.once('close', (code) => { clearTimeout(timer); reject(new Error('Fixture exited ' + code + ' ' + failure)) })
@@ -293,7 +294,7 @@ async function fakeAssistant({}, use) {
       })
     })
     const health = new URL('/api/v1/health', url)
-    await expect.poll(async () => fetch(health).then((response) => response.status).catch(() => 0)).toBe(200)
+    await expect.poll(async () => fetch(health).then((response) => response.status).catch(() => 0), { timeout: 15000 }).toBe(200)
     return url
   }
   try {
@@ -386,4 +387,100 @@ agentTest('resume analysis asks for consent and uses sourced structured output',
   await page.getByLabel('I have reviewed this profile and want to save it.').check()
   await page.getByRole('button', { name: 'Confirm profile' }).click()
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+})
+
+
+agentTest('discovery researches published evidence without AGY and restores saved records', async ({ page, launch }) => {
+  agentTest.setTimeout(100000)
+  await page.goto(await launch(true))
+  const screens = process.env.CAREERREACH_PHASE4_SCREENSHOTS
+  const capture = async (name) => {
+    if (!screens) return
+    await page.locator('main').evaluate((main) => {
+      if (main.querySelector('#research-fixture-caption')) return
+      const caption = document.createElement('p')
+      caption.id = 'research-fixture-caption'
+      caption.className = 'workspace-hint'
+      caption.textContent = 'Synthetic public-source fixtures · no live listings'
+      main.prepend(caption)
+    })
+    await page.screenshot({ path: join(screens, name), fullPage: true })
+  }
+  await page.getByRole('link', { name: 'Companies', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Companies' })).toBeVisible()
+  await page.locator('summary').getByText('Add a company', { exact: true }).click()
+  await page.getByLabel('Company name', { exact: true }).fill('Sample Studio')
+  await page.getByLabel('Official website', { exact: true }).fill('https://studio.example/')
+  await page.getByRole('checkbox', { name: 'Identify as startup' }).check()
+  await page.getByRole('button', { name: 'Add company', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Sample Studio' })).toBeVisible()
+  await page.locator('summary').getByText('Register a source', { exact: true }).click()
+  await page.getByLabel('Source title', { exact: true }).fill('Sample board')
+  await page.getByLabel('Board identifier', { exact: true }).fill('sample')
+  await page.getByRole('button', { name: 'Register source', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Sample board' })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Source type' }).selectOption('career_page')
+  await page.getByLabel('Source title', { exact: true }).fill('Sample careers')
+  await page.getByLabel('Public page URL', { exact: true }).fill('https://studio.example/careers')
+  await page.getByRole('button', { name: 'Register source', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Sample careers' })).toBeVisible()
+  await capture('companies.png')
+
+  await page.getByRole('link', { name: 'Jobs', exact: true }).click()
+  await page.getByLabel('Keywords', { exact: true }).fill('Python')
+  await page.getByRole('checkbox', { name: 'Sample board' }).check()
+  await page.getByRole('checkbox', { name: 'Sample careers' }).check()
+  await page.getByRole('button', { name: 'Search selected sources' }).click()
+  await expect(page.getByRole('status').filter({ hasText: /completed · 2 of 2/ })).toBeVisible({ timeout: 18000 })
+  await page.getByRole('button', { name: /Python Engineer/ }).click()
+  await page.getByRole('button', { name: 'Save record' }).click()
+  await expect(page.getByRole('button', { name: 'Remove from saved' })).toBeVisible()
+  await capture('jobs.png')
+
+  await page.getByRole('link', { name: 'Startups', exact: true }).click()
+  await page.getByRole('button', { name: /Sample Studio/ }).click()
+  await expect(page.getByRole('heading', { name: 'Sample Studio' })).toBeVisible()
+  await capture('startups.png')
+  await page.getByRole('link', { name: 'Hiring Contacts', exact: true }).click()
+  await page.getByRole('button', { name: /Recruitment inbox/ }).click()
+  await expect(page.getByText('careers@studio.example', { exact: true })).toBeVisible()
+  await page.locator('summary').getByText(/email · Sample careers/).click()
+  await expect(page.getByRole('link', { name: 'Open evidence source' })).toBeVisible()
+  await page.getByRole('button', { name: 'Save record' }).click()
+  await expect(page.getByRole('button', { name: 'Remove from saved' })).toBeVisible()
+  await capture('contacts.png')
+  await page.getByRole('link', { name: 'Hidden Opportunities', exact: true }).click()
+  await page.getByRole('button', { name: /new office/ }).click()
+  await expect(page.getByText('The source describes expansion or team growth. It does not establish a vacancy.').first()).toBeVisible()
+  await capture('opportunities.png')
+
+  const unsafe = await page.evaluate(async () => {
+    const session = JSON.parse(sessionStorage.getItem('careerreach-session'))
+    const companies = await fetch('/api/v1/companies', { headers: { 'X-CareerReach-Session': session.session_token } }).then((response) => response.json())
+    return (await fetch('/api/v1/discovery/sources', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CareerReach-Session': session.session_token, 'X-CareerReach-CSRF': session.csrf_token },
+      body: JSON.stringify({ company_id: companies.data.records[0].id, kind: 'public_feed', title: 'Invalid', url: 'http://127.0.0.1/' }),
+    })).status
+  })
+  expect(unsafe).toBe(422)
+
+  await page.getByRole('link', { name: 'Companies', exact: true }).click()
+  await page.getByRole('button', { name: /Sample Studio/ }).click()
+  await page.locator('summary').getByText('Register a source', { exact: true }).click()
+  await page.getByLabel('Source title', { exact: true }).fill('Slow fixture')
+  await page.getByLabel('Board identifier', { exact: true }).fill('slow')
+  await page.getByRole('button', { name: 'Register source', exact: true }).click()
+  await page.getByRole('link', { name: 'Jobs', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Slow fixture' }).check()
+  await page.getByRole('button', { name: 'Search selected sources' }).click()
+  await page.getByRole('button', { name: 'Cancel research' }).click()
+  await expect(page.getByRole('status').filter({ hasText: /cancelled/ })).toBeVisible({ timeout: 10000 })
+
+  await page.goto(await launch(true))
+  await page.getByRole('link', { name: 'Jobs', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Saved only' }).check()
+  await expect(page.getByRole('button', { name: /Python Engineer/ })).toBeVisible()
+  await page.getByRole('link', { name: 'Hiring Contacts', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Saved only' }).check()
+  await expect(page.getByRole('button', { name: /Recruitment inbox/ })).toBeVisible()
 })

@@ -89,3 +89,7 @@ CareerReach opens onboarding until a profile is saved. Upload a resume or contin
 Open **Settings**, review AGY status and run **Run guarded inference test**. The test sends a fixed synthetic prompt. A successful test unlocks inference for the current server process and executable fingerprint. Enable online processing and save settings, then open **AI Assistant**. Choose which candidate context to include for each turn. **Activity** shows actual task outcomes.
 
 Resume onboarding offers local extraction or a separate online consent action for the selected resume. Failed AI extraction falls back locally. See [project status](docs/PROJECT_STATUS.md) for the current live acceptance gate.
+
+## Career research
+
+Add a company and register its public board, careers page, or feed under **Companies**. Choose the registered sources in **Jobs** to search openings. **Startups**, **Hiring Contacts**, and **Hidden Opportunities** share the same company and evidence records. [Source coverage and testing](docs/DISCOVERY.md)

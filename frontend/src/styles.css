@@ -191,3 +191,21 @@ progress { display: block; width: 100%; margin-top: 6px; accent-color: var(--pri
 .agent-action { padding: 10px; border: 1px solid var(--border); border-radius: 7px; }
 .agent-action summary { cursor: pointer; margin-bottom: 4px; }
 @media (max-width: 760px) { .assistant-layout { grid-template-columns: 1fr; } }
+
+.discovery-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.discovery-filters { margin-top: 10px; }
+.discovery-records { display: grid; gap: 6px; list-style: none; }
+.discovery-row { display: grid; min-width: 0; text-align: left; grid-template-columns: minmax(160px, 1fr) minmax(120px, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; overflow-wrap: anywhere; }
+.discovery-row:hover { background: var(--accent); }
+.discovery-row small { color: var(--muted); }
+.discovery-detail { overflow-wrap: anywhere; }
+.discovery-fact { display: contents; }
+.discovery-link { display: inline; text-decoration: underline; }
+.discovery-link svg, .workspace-panel summary svg { display: inline-block; vertical-align: middle; }
+.discovery-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.discovery-stats div { padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
+.discovery-stats dd { font-size: 1.45rem; font-weight: 650; }
+.discovery-plan, .discovery-detail details { border: 1px solid var(--border); padding: 10px; border-radius: 8px; }
+.discovery-plan summary, .workspace-panel summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+.discovery-number { width: 4rem; border: 1px solid var(--border); border-radius: 5px; }
+@media (max-width: 760px) { .discovery-row { grid-template-columns: 1fr; gap: 4px; } }

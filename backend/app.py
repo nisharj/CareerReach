@@ -17,6 +17,9 @@ from backend.agent.client import AgentError, AgyClient
 from backend.agent.service import Assistant, ResumeProvider
 from backend.config import Settings, load_settings
 from backend.database import Database
+from backend.discovery.api import router_for as discovery_router
+from backend.discovery.fetch import fetch_public_url
+from backend.discovery.service import Research
 from backend.local_http import LocalHTTPMiddleware, LocalSession, data, error
 from backend.onboarding_api import onboarding_router
 from backend.runtime import HOST, app_version, browser_grant, instance_proof
@@ -27,7 +30,7 @@ logger = logging.getLogger("careerreach.app")
 
 def create_app(
     settings: Settings | None = None, *, port: int | None = None, instance_secret: str | None = None,
-    agent_client=None,
+    agent_client=None, discovery_fetch=fetch_public_url,
 ) -> FastAPI:
     settings = settings or load_settings()
     port = port or settings.port
@@ -35,6 +38,7 @@ def create_app(
     session = LocalSession(HOST, port, browser_grant(instance_secret))
     database = Database(settings.database_path)
     assistant = Assistant(database, agent_client or AgyClient(settings.agy_path))
+    research = Research(database, fetch=discovery_fetch, cache_seconds=settings.research_cache_seconds)
     frontend: Path = settings.frontend_dir.resolve()
     version = app_version()
 
@@ -43,6 +47,7 @@ def create_app(
         try:
             database.migrate()
             assistant.recover()
+            research.recover()
             logger.info(json.dumps({"event": "startup", "port": port}))
             yield
         except Exception:
@@ -51,6 +56,7 @@ def create_app(
                 "CareerReach lifecycle failed. Check the data directory and database."
             ) from None
         finally:
+            research.close()
             assistant.close()
             database.engine.dispose()
             logger.info(json.dumps({"event": "shutdown"}))
@@ -111,6 +117,7 @@ def create_app(
     api.include_router(workspace_router(database))
     api.include_router(onboarding_router(database, ResumeProvider(assistant)))
     api.include_router(router_for(assistant))
+    api.include_router(discovery_router(research, assistant))
     app.include_router(api)
 
     if (frontend / "assets").is_dir():

@@ -19,6 +19,7 @@ from backend.agent.models import (
     Task,
 )
 from backend.database import SystemSetting
+from backend.discovery.schemas import Plan
 from backend.onboarding_extract import ExtractorQuotaExceeded, ExtractorUnavailable, validated
 
 ACTIVE = {"pending", "running"}
@@ -176,7 +177,7 @@ class Assistant:
 
             def delta(value):
                 nonlocal partial, last_write
-                if kind == "connection" or len(partial) >= 16000:
+                if kind in {"connection", "research_plan"} or len(partial) >= 16000:
                     return
                 partial = (partial + value)[:16000]
                 if time.monotonic() - last_write >= 0.1:
@@ -194,6 +195,14 @@ class Assistant:
             if kind == "connection":
                 self.client.test(model, config.timeout, cancel, delta)
                 answer = "Guarded inference test passed."
+            elif kind == "research_plan":
+                result = self.client.run(
+                    "Convert the user text into filters for explicitly registered public research sources. "
+                    "Do not browse, invent facts, select sites, or execute any action. "
+                    "Only output the filter suggestions. User text: " + message,
+                    Plan, model, config.timeout, cancel, delta,
+                )
+                answer = Plan.model_validate(result).model_dump_json()
             else:
                 schema = Guidance if kind in {"profile", "roles"} else Reply
                 result = self.client.run(
