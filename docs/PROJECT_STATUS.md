@@ -70,8 +70,10 @@ The regression suite covered the Phase 0 checks, foreign keys and WAL, migration
 - **CR-007** established the [approval-digest and idempotency proof of concept](../scripts/phase0_email_poc.py). Live sending remains disabled.
 - **CR-008** established packaging and browser feasibility in the [decision log](DECISIONS.md). Release packaging and the end-user installer belong to Phase 11.
 
-## Phase 4 discovery foundation
+## Phase 4 discovery
 
-Started on `feat/phase-4-job-contact-discovery` with a safe public URL fetch primitive in `backend/discovery/fetch.py`. It rejects non-public DNS results and unsafe redirect targets, pins connections to validated addresses, and bounds redirect count and response size. Focused tests cover local/private/metadata targets, mixed DNS answers, redirect revalidation, TLS hostname preservation and response limits.
+Registered public boards, career pages and feeds supply the Jobs, Companies, Startups, Hiring Contacts and Hidden Opportunities pages. Evidence, saved leads, source refresh and task history persist in migration `0005`. Research runs with structured filters when AGY is unavailable. The optional AGY plan uses the existing consent and guard checks and requires source selection and explicit execution.
 
-Discovery routes, source adapters, caching and evidence/provenance handling are not implemented yet.
+Bounded opt-in public verification retrieved 18 Greenhouse postings and 30 Ashby postings. Lever returned HTTP 200 and zero postings on the sampled board. Coverage depends on registered sources, published fields and access permissions. See the [discovery guide](DISCOVERY.md) for adapter coverage, security limits and verification commands.
+
+The [Phase 4 screenshots](screenshots/phase4/) use synthetic test fixtures and show the five discovery pages. The dedicated Edge test exercises the complete saved-lead workflow with AGY unavailable.

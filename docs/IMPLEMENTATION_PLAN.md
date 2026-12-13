@@ -66,3 +66,7 @@ Extend CR-009 through CR-011 with resume-first onboarding, progress recovery, re
 ## Phase 3 delivery
 
 CR-006 adds persistent assistant turns and task state, a guarded adapter, authenticated SSE, application-controlled reads and consent-gated structured extraction. Phase 3 acceptance is split between deterministic Windows/Edge verification and the separate live inference and tool-safety gate tracked in [issue #2](https://github.com/nisharj/CareerReach/issues/2).
+
+## Phase 4 review gate
+
+Deliver registered board, careers page and feed discovery with evidence, saved records and cancellable research progress. Verify the public transport against security regressions, and verify documented adapters with opt-in public tests. General-purpose search coverage is limited to registered seeds. Phase 5 remains separate.

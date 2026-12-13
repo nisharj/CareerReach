@@ -19,3 +19,8 @@
 - Added guarded AGY diagnostics and execution, persistent conversations, authenticated task streaming, cancellation and action history.
 - Added explicit online-processing consent and bounded career context, with permission-checked resume extraction and local fallback.
 - Added a dashboard route to defer setup and resume the saved onboarding stage later.
+
+## Phase 4 discovery
+
+- Added public board and seeded page research, saved leads, field evidence, and durable task progress.
+- Hardened the pinned HTTP transport and revoked earlier AGY approval at the start of each new guard verification.

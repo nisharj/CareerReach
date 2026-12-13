@@ -17,6 +17,7 @@ import { Onboarding, WorkspaceSummary } from './workspace/Onboarding'
 import { AssistantPage } from './workspace/AssistantPage'
 import { AgySettings } from './workspace/AgySettings'
 import { AiHistory, AiOverview } from './workspace/AiHistory'
+import { Discovery, DiscoverySummary } from './workspace/Discovery'
 import { PageHeading } from './workspace/shared'
 
 const poll = { retry: false, refetchInterval: 15000 }
@@ -125,6 +126,7 @@ function Overview({ health, ready }) {
         )}
       </section>
       <div className="workspace-section"><AiOverview /></div>
+      <div className="workspace-section"><DiscoverySummary /></div>
 
       <section className="workspace-section" aria-labelledby="workspace-heading">
         <div className="section-heading"><h2 id="workspace-heading">Career workspace</h2></div>
@@ -242,7 +244,13 @@ export function App() {
             <Route path="/resumes" element={<ResumesPage />} />
             <Route path="/assistant" element={<AssistantPage />} />
             <Route path="/activity" element={<AiHistory />} />
-            {modules.filter(({ path }) => !['/', '/settings', '/profile', '/resumes', '/assistant', '/activity'].includes(path)).map(({ path, label, icon }) => (
+            <Route path="/discover" element={<Discovery key="jobs" category="jobs" />} />
+            <Route path="/jobs" element={<Discovery key="jobs" category="jobs" />} />
+            {['companies', 'startups', 'contacts', 'opportunities'].map((category) => (
+              <Route key={category} path={'/' + category} element={<Discovery key={category} category={category} />} />
+            ))}
+            {modules.filter(({ path }) => !['/', '/settings', '/profile', '/resumes', '/assistant', '/activity', '/discover',
+              '/companies', '/startups', '/contacts', '/opportunities'].includes(path)).map(({ path, label, icon }) => (
               <Route key={path} path={path} element={<ModulePlaceholder name={label} icon={icon} />} />
             ))}
             <Route path="*" element={

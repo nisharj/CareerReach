@@ -111,7 +111,7 @@ def test_schema_migration_transactions_and_persistence(settings):
     database = Database(settings.database_path)
     database.migrate()
     database.migrate()
-    assert database.schema_revision() == "0004"
+    assert database.schema_revision() == "0005"
 
     with database.engine.begin() as connection:
         assert connection.execute(text("PRAGMA foreign_keys")).scalar_one() == 1
@@ -121,6 +121,7 @@ def test_schema_migration_transactions_and_persistence(settings):
         assert set(tables) == {
             "settings", "alembic_version", "candidate_profile", "resume_documents", "candidate_onboarding",
             "conversations", "agent_tasks",
+            "discovery_records", "discovery_keys", "research_sources", "research_evidence", "discovery_tasks",
         }
 
     with database.transaction() as session:
@@ -143,7 +144,7 @@ def test_schema_migration_transactions_and_persistence(settings):
         config.attributes["connection"] = connection
         command.downgrade(config, "base")
     reopened.migrate()
-    assert reopened.schema_revision() == "0004"
+    assert reopened.schema_revision() == "0005"
     reopened.engine.dispose()
 
 

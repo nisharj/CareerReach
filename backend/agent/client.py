@@ -184,6 +184,7 @@ class AgyClient:
         return result
 
     def test(self, model, timeout, cancel, delta):
+        self.verified = None
         identity = self.identity()
         result = self.run(
             "Return structured status ok. No tools are needed.",

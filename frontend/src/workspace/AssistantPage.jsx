@@ -197,6 +197,7 @@ export function AssistantPage() {
   return (
     <>
       <PageHeading title="AI Assistant" description="Career guidance and writing with the context you choose." />
+      <p className="assistant-status"><Link to="/discover">Draft and review public research filters in Jobs</Link></p>
       <p className="assistant-status">AGY · {agyLabels[status.data?.state] ?? 'Checking status…'} · <Link to="/settings">Connection settings</Link></p>
       <div className="assistant-layout">
         <Card className="workspace-panel workspace-stack">

@@ -93,3 +93,7 @@ New users start with an upload or manual entry, local analysis, missing-informat
 ## Phase 3 implementation scope
 
 The assistant supports career guidance, profile and resume analysis, role suggestions and professional writing with user-selected context. App-managed reads are limited to permitted candidate and resume fields. Online assistant processing is opt-in. Resume onboarding requests separate consent before sending the selected document text and always offers local extraction. External discovery and sending remain outside Phase 3.
+
+## Phase 4
+
+Research covers selected registered sources. Published postings and professional contacts carry evidence. Hiring signals and expansion leads are labeled separately from confirmed vacancies. Users can save or correct records while preserving attributable source claims.

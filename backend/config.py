@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     frontend_dir: Path = SOURCE_ROOT / "frontend" / "dist"
     port: int = Field(default=8765, ge=1, le=65535)
     agy_path: str | None = None
+    research_cache_seconds: int = Field(default=900, ge=0, le=3600)
 
     @field_validator("state_dir", "workspace_dir")
     @classmethod

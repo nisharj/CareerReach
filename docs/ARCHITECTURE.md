@@ -101,3 +101,7 @@ The local extractor consumes text from the existing PDF/DOCX parser. The structu
 The FastAPI router delegates to a bounded task manager and injectable AGY adapter. Each task uses a new guarded subprocess. SQLite is the conversation system of record. The app rebuilds at most four prior turns when history is selected. It does not resume remote AGY conversation IDs, so revoking context or history has meaning on the next turn.
 
 The app selects and validates read-only context before inference. Native AGY tools are denied and the model cannot drive application actions from its reply. Task state and sanitized action names live in SQLite. Authenticated SSE sends visible text snapshots and terminal outcomes, enabling reconnect without duplicated text. Restart marks active work interrupted and does not replay it.
+
+## Phase 4 discovery
+
+A research worker owns adapter selection, network budgets, normalized cache entries, task progress and evidence writes. AGY can draft a typed plan through the existing guarded task manager. The user selects sources and starts the independent discovery task. SSE replays current research progress after browser reconnect. Restart marks running tasks interrupted and preserves committed results.

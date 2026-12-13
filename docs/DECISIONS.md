@@ -27,3 +27,7 @@ Use a persisted review draft before the first profile write. Store evidence with
 ## Phase 3
 
 Use a new process for each guarded inference and rebuild explicitly scoped context from local history. Keep the assistant runtime on structured NDJSON so every completed answer is schema-validated. Keep native tool access disabled. Store paired user and assistant text on task records rather than duplicate private data in an event table. Let the browser reconnect using complete visible state snapshots. Treat the guarded live probe as a per-process capability check.
+
+## Phase 4 discovery
+
+Use deterministic public adapters and explicit source registration. Keep normalized field evidence with each record and preserve user corrections separately. Use bounded local caches and research tasks. Keep AGY planning independent of outbound website requests.
