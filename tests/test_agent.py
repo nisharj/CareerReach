@@ -8,8 +8,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from test_workspace import ORIGIN, PREFIX, SECRET, bootstrap, make_docx, upload
 
-from backend.agent.client import AgentError, failure, prepare_guard, stream_run, usage_buckets
-from backend.agent.models import Task
+from backend.agent.client import AgentError, AgyClient, failure, prepare_guard, stream_run, usage_buckets
+from backend.agent.context import prompt_for
+from backend.agent.models import Guidance, Task
 from backend.app import create_app
 from backend.database import Database
 
@@ -147,6 +148,55 @@ def test_guarded_stream_and_failure_classification(tmp_path):
             threading.Event(),
             print,
         )
+
+
+def test_failed_guard_prevents_candidate_context_from_being_sent(tmp_path, monkeypatch):
+    from backend.agent import client as agent_client
+
+    client = AgyClient(None)
+    identity = (tmp_path / "agy.exe", 1, 1)
+    monkeypatch.setattr(client, "identity", lambda: identity)
+    monkeypatch.setattr(agent_client.poc, "probe_version", lambda _: "1.5.30")
+    prompts = []
+    invocations = []
+    monkeypatch.setattr(
+        agent_client.poc,
+        "build_print_command",
+        lambda _path, prompt, **_kwargs: prompts.append(prompt) or ["synthetic probe"],
+    )
+    monkeypatch.setattr(agent_client, "prepare_guard", lambda directory: directory / "finish")
+
+    def fail_with_quota(args, *_args):
+        invocations.append(args)
+        raise AgentError("quota")
+
+    monkeypatch.setattr(agent_client, "stream_run", fail_with_quota)
+    with pytest.raises(AgentError, match="quota"):
+        client.test("gemini-4-hydrogen-low", 45, threading.Event(), lambda _: None)
+
+    candidate_prompt = prompt_for(
+        "resume",
+        "Review my application.",
+        {
+            "get_candidate_profile": {"email": "candidate@example.invalid"},
+            "get_selected_resume_text": "Private resume text for the test candidate.",
+        },
+    )
+    with pytest.raises(AgentError, match="Run the guarded inference test"):
+        client.run(
+            candidate_prompt,
+            Guidance,
+            "gemini-4-hydrogen-low",
+            45,
+            threading.Event(),
+            lambda _: None,
+        )
+
+    assert prompts == ["Return structured status ok. No tools are needed."]
+    assert invocations == [["synthetic probe"]]
+    assert "candidate@example.invalid" not in prompts[0]
+    assert "Private resume text" not in prompts[0]
+    assert client.verified is None
 
 
 def test_discovery_and_allowlisted_diagnostics(tmp_path, monkeypatch):
